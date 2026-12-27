@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
+<button class="menu-toggle" aria-label="Buka menu" title="Buka menu">☰</button>
+<div class="sidebar-overlay" onclick="toggleSidebar(false)"></div>
 <div class="layout">
   <aside class="sidebar">
     <div class="brand">
@@ -105,6 +107,14 @@
   </main>
 </div>
 <script>
+function toggleSidebar(open) {
+  var sidebar = document.querySelector('.sidebar');
+  var overlay = document.querySelector('.sidebar-overlay');
+  if (open === undefined) open = !sidebar.classList.contains('open');
+  if (open) { sidebar.classList.add('open'); overlay.classList.add('open'); }
+  else { sidebar.classList.remove('open'); overlay.classList.remove('open'); }
+}
+document.querySelector('.menu-toggle').addEventListener('click', function () { toggleSidebar(); });
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('/sw.js').catch(function () {});

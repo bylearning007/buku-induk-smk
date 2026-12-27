@@ -50,6 +50,39 @@ POSTGRES_PASSWORD=passwordkuat docker compose up -d --build
 # Buka http://localhost:8080
 ```
 
+## Optimasi Smartphone (PWA & Build Release)
+
+Untuk penggunaan di smartphone, sebaiknya build dalam mode **release** agar binary lebih kecil dan cepat:
+
+```bash
+cargo build --release
+# Binary di: target/release/buku-induk-smk
+```
+
+Aplikasi sudah mendukung **PWA (Progressive Web App)**:
+- Bisa diinstal ke layar utama smartphone (Add to Home Screen)
+- Service worker untuk caching aset statis
+- Responsif dengan navigasi sidebar bergulir (hamburger menu) di layar lebar kecil
+- Touch target minimal 44px untuk layar sentuh
+- Font size input minimal 16px agar tidak zoom otomatis di iOS
+
+## Struktur Proyek
+
+```
+src/
+  main.rs        router Axum + bootstrap
+  db.rs          koneksi dual-dialect (SQLite/PostgreSQL), skema, audit
+  models.rs      model data + validasi NISN/tanggal
+  auth.rs        Argon2, sesi, middleware RBAC
+  totp.rs        verifikasi 2FA (RFC 6238)
+  views.rs       struktur template Askama
+  seed.rs        data awal & siswa demo
+  handlers/      halaman, siswa, master, pengguna, api, dan modul fase 2-5
+templates/       seluruh tampilan HTML (Askama)
+static/app.css   CSS responsif + print A4
+migrations/      skema SQL portabel SQLite/PostgreSQL
+```
+
 ## Akun awal (WAJIB diganti setelah login pertama)
 
 | Peran | Username | Password |
