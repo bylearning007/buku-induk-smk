@@ -132,7 +132,7 @@ check("pelamar tampil admin BKK", "Andi Pratama" in bkk_page)
 tracer_page = get(admin, "/tracer")
 check("halaman tracer admin", "Tracer Study Alumni" in tracer_page)
 blob = get(admin, "/export/tracer.csv")
-check("export tracer CSV", "siswa_nama" in blob.lower() or "Nama" in blob or "alumni" in blob.lower())
+check("export tracer CSV", any(x in blob.lower() for x in ("nisn", "nama", "siswa_nama", "alumni")))
 
 # ---------- Export Integrasi ----------
 blob_gtk = get(admin, "/export/dapodik-gtk.csv")

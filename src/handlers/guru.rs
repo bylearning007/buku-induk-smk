@@ -27,11 +27,7 @@ fn can_manage(user: &AuthUser) -> bool {
 }
 
 pub fn bulan_ini() -> u32 {
-    chrono::Utc::now()
-        .format("%m")
-        .to_string()
-        .parse::<u32>()
-        .unwrap_or(7)
+    crate::db::today_str()[5..7].parse::<u32>().unwrap_or(7)
 }
 
 pub async fn rombel_options(st: &AppState, sekolah_id: &str) -> Vec<Opt> {

@@ -302,7 +302,7 @@ pub async fn harian_save(
 
 fn hari_ini() -> i64 {
     use chrono::Datelike;
-    chrono::Utc::now().weekday().num_days_from_monday() as i64 + 1
+    crate::db::now_local().weekday().num_days_from_monday() as i64 + 1
 }
 
 async fn my_guru_id(st: &AppState, user: &AuthUser) -> Option<String> {

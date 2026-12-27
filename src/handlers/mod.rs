@@ -555,11 +555,7 @@ pub fn format_rupiah(n: i64) -> String {
 }
 
 pub fn today_year() -> i64 {
-    chrono::Utc::now()
-        .format("%Y")
-        .to_string()
-        .parse::<i64>()
-        .unwrap_or(2025)
+    crate::db::today_str()[..4].parse::<i64>().unwrap_or(2025)
 }
 
 // --- Pembantu Fase 3: tahun ajaran, semester, kunci rapor, penugasan ---

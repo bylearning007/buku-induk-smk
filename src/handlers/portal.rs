@@ -66,7 +66,7 @@ async fn can_view_child(st: &AppState, user: &AuthUser, siswa_id: &str) -> bool 
 
 fn hari_ini() -> i64 {
     use chrono::Datelike;
-    chrono::Utc::now().weekday().num_days_from_monday() as i64 + 1
+    crate::db::now_local().weekday().num_days_from_monday() as i64 + 1
 }
 
 fn csv_escape(s: &str) -> String {

@@ -103,8 +103,14 @@ pub fn now_str() -> String {
     chrono::Utc::now().format("%Y-%m-%d %H:%M:%S").to_string()
 }
 
+/// Waktu lokal (bukan UTC) untuk menghitung tanggal/hari "hari ini"
+/// agar konsisten dengan lingkungan pengguna (mis. WIB di Indonesia).
+pub fn now_local() -> chrono::DateTime<chrono::Local> {
+    chrono::Local::now()
+}
+
 pub fn today_str() -> String {
-    chrono::Utc::now().format("%Y-%m-%d").to_string()
+    now_local().format("%Y-%m-%d").to_string()
 }
 
 pub fn new_id() -> String {
