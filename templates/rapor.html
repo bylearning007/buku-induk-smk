@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}E-Rapor{% endblock %}
+{% block heading %}E-Rapor per Rombel{% endblock %}
+{% block content %}
+<section class="card">
+  <form method="get" action="/rapor" class="filter-bar">
+    <label>Rombel
+      <select name="rombel_id">
+        {% for r in rombel_options %}
+        <option value="{{ r.id }}" {% if r.id == rombel_id %}selected{% endif %}>{{ r.label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Tahun Ajaran
+      <select name="ta">
+        {% for t in ta_options %}
+        <option value="{{ t.id }}" {% if t.id == ta_id %}selected{% endif %}>{{ t.label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Semester
+      <select name="semester"><option {% if semester == "Ganjil" %}selected{% endif %}>Ganjil</option><option {% if semester == "Genap" %}selected{% endif %}>Genap</option></select>
+    </label>
+    <div class="filter-actions"><button class="btn btn-primary" type="submit">Tampilkan</button></div>
+  </form>
+  <div class="actions">
+    <a class="btn" href="/export/erapor.csv?ta={{ ta_id }}&amp;semester={{ semester }}">Export E-Rapor (CSV)</a>
+  </div>
+</section>
+
+{% if terkunci %}
+<div class="alert alert-warning">Semester ini untuk rombel terpilih telah <strong>terkunci &amp; diterbitkan</strong>. Rapor yang dicetak adalah snapshot final.</div>
+{% endif %}
+
+<section class="card">
+  <div class="card-head">
+    <h2>Daftar Siswa</h2>
+    {% if can_lock %}
+    <form method="post" action="/rapor/kunci" onsubmit="return confirm('Kunci dan terbitkan rapor rombel ini? Nilai setelah ini hanya dapat diubah TU/Kepsek disertai alasan.')">
+      <input type="hidden" name="rombel_id" value="{{ rombel_id }}">
+      <input type="hidden" name="ta_id" value="{{ ta_id }}">
+      <input type="hidden" name="semester" value="{{ semester }}">
+      <button class="btn btn-warning" type="submit">Kunci &amp; Terbitkan Rapor</button>
+    </form>
+    {% endif %}
+    {% if can_unlock %}
+    <form method="post" action="/rapor/buka-kunci" onsubmit="return confirm('Buka kunci rapor rombel ini? Snapshot penerbitan akan dihapus dan dapat dikunci ulang.')">
+      <input type="hidden" name="rombel_id" value="{{ rombel_id }}">
+      <input type="hidden" name="ta_id" value="{{ ta_id }}">
+      <input type="hidden" name="semester" value="{{ semester }}">
+      <button class="btn btn-danger" type="submit">Buka Kunci Rapor</button>
+    </form>
+    {% endif %}
+    {% if terkunci %}
+    <span class="badge badge-amber">Terkunci</span>
+    {% endif %}
+  </div>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>No. Induk</th><th>Nama</th><th>Rata-rata</th><th>Jumlah Nilai</th><th>Status</th><th>Rapor</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td class="nowrap">{{ r.nomor_induk }}</td>
+        <td><a href="/siswa/{{ r.siswa_id }}"><strong>{{ r.nama }}</strong></a></td>
+        <td>{{ r.rata_label }}</td>
+        <td>{{ r.jumlah_nilai }}</td>
+        <td>{% if r.terbit %}<span class="badge badge-green">Terbit</span>{% else %}<span class="badge badge-gray">Draft</span>{% endif %}</td>
+        <td class="nowrap"><a class="btn btn-small" href="/rapor/{{ r.siswa_id }}?ta={{ ta_id }}&amp;semester={{ semester }}" target="_blank">Cetak Rapor</a></td>
+      </tr>
+    {% endfor %}
+    {% if rows.is_empty() %}
+      <tr><td colspan="6" class="muted center">Tidak ada siswa aktif pada rombel ini.</td></tr>
+    {% endif %}
+    </tbody>
+  </table></div>
+  <p class="muted">Nilai diinput guru pengampu dari halaman buku induk masing-masing siswa. Rata-rata dihitung dari seluruh komponen nilai pada semester ini.</p>
+</section>
+{% endblock %}

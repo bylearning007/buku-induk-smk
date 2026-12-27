@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verifikasi Dua Langkah - Buku Induk SMK</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="login-body">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-mark large">2FA</div>
+      <div>
+        <h1>Verifikasi Dua Langkah</h1>
+        <p>Masukkan kode 6 digit dari aplikasi autentikasi Anda.</p>
+      </div>
+    </div>
+    {% match error %}
+      {% when Some(e) %}
+      <div class="alert alert-error">{{ e }}</div>
+      {% when None %}
+    {% endmatch %}
+    <form method="post" action="/login/2fa" class="form-stack">
+      <label>Kode Verifikasi
+        <input type="text" name="code" required inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" class="code-input">
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">Verifikasi &amp; Masuk</button>
+    </form>
+    <p class="login-hint">Kode berlaku 30 detik. Sesi verifikasi berakhir 10 menit — bila berakhir, silakan masuk kembali dengan password.</p>
+    <p><a href="/login">Kembali ke halaman masuk</a></p>
+  </div>
+</body>
+</html>

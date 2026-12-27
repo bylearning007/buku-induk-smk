@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Profil{% endblock %}
+{% block heading %}Profil Saya{% endblock %}
+{% block content %}
+{% match error %}
+  {% when Some(e) %}
+  <div class="alert alert-error">{{ e }}</div>
+  {% when None %}
+{% endmatch %}
+{% match sukses %}
+  {% when Some(s) %}
+  <div class="alert alert-info">{{ s }}</div>
+  {% when None %}
+{% endmatch %}
+<section class="card">
+  <dl class="dl-grid">
+    <dt>Nama</dt><dd>{{ shell.user_nama }}</dd>
+    <dt>Peran</dt><dd>{{ shell.role_label }}</dd>
+  </dl>
+</section>
+<section class="card">
+  <h2>Ganti Password</h2>
+  <form method="post" action="/profil/ubah" class="form-stack narrow">
+    <label>Password Lama <input type="password" name="password_lama" required></label>
+    <label>Password Baru (min. 6 karakter) <input type="password" name="password_baru" required></label>
+    <label>Ulangi Password Baru <input type="password" name="ulangi" required></label>
+    <button type="submit" class="btn btn-primary">Ubah Password</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Verifikasi Dua Langkah (2FA)</h2>
+  {% if tfa_enabled %}
+  <div class="alert alert-info">2FA <strong>aktif</strong>. Setiap masuk, Anda akan diminta kode 6 digit dari aplikasi autentikasi (Google Authenticator / Authy / Microsoft Authenticator).</div>
+  <form method="post" action="/profil/2fa/nonaktifkan" class="form-stack narrow">
+    <label>Password Anda <input type="password" name="password" required></label>
+    <label>Kode Verifikasi Saat Ini <input type="text" name="code" required inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+    <button type="submit" class="btn btn-warning">Nonaktifkan 2FA</button>
+  </form>
+  {% else %}
+    {% match tfa_pending_secret %}
+      {% when Some(secret) %}
+      <p class="muted">1) Tambahkan rahasia berikut ke aplikasi autentikasi Anda (atau pindai URL otpauth di bawah melalui fitur "masukkan kunci").<br>
+      <span class="mono-box">{{ secret }}</span></p>
+      <p class="mono-box small">{{ tfa_otpauth_url }}</p>
+      <p class="muted">2) Masukkan kode terbaru dari aplikasi untuk mengaktifkan:</p>
+      <form method="post" action="/profil/2fa/aktifkan" class="form-stack narrow">
+        <label>Kode Verifikasi <input type="text" name="code" required inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+        <button type="submit" class="btn btn-primary">Aktifkan 2FA</button>
+      </form>
+      {% when None %}
+      <p class="muted">2FA belum aktif. Aktifkan untuk melindungi akun dari pembobolan password — sangat disarankan untuk Kepala Sekolah dan TU.</p>
+      <form method="post" action="/profil/2fa/mulai">
+        <button type="submit" class="btn">Mulai Aktivasi 2FA</button>
+      </form>
+    {% endmatch %}
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Dashboard BK{% endblock %}
+{% block heading %}Dashboard Guru BK{% endblock %}
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-num">{{ kasus_bulan_ini }}</div>
+    <div class="stat-label">Pelanggaran Bulan Ini</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ berisiko.len() }}</div>
+    <div class="stat-label">Siswa Poin &ge; 20</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ tanpa_dokumen.len() }}</div>
+    <div class="stat-label">Tanpa Arsip Dokumen</div>
+  </div>
+</div>
+
+<section class="card">
+  <h2>Siswa Berisiko (Total Poin Pelanggaran &ge; 20)</h2>
+  {% if berisiko.is_empty() %}
+  <p class="muted">Tidak ada siswa yang mencapai ambang poin 20.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>No. Induk</th><th>Nama</th><th>Kelas</th><th>Status</th><th>Total Poin</th><th></th></tr></thead>
+    <tbody>
+    {% for s in berisiko %}
+      <tr>
+        <td class="nowrap">{{ s.nomor_induk }}</td>
+        <td><a href="/siswa/{{ s.id }}"><strong>{{ s.nama }}</strong></a></td>
+        <td class="nowrap">{{ s.tingkat_label }} - {{ s.rombel_nama }}</td>
+        <td>{{ s.status }}</td>
+        <td><span class="badge badge-amber">{{ s.poin }}</span></td>
+        <td><a class="btn btn-small" href="/siswa/{{ s.id }}">Layani</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Siswa Aktif Tanpa Arsip Dokumen</h2>
+  {% if tanpa_dokumen.is_empty() %}
+  <p class="muted">Semua siswa aktif telah memiliki minimal satu arsip dokumen.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>No. Induk</th><th>Nama</th><th>Kelas</th><th></th></tr></thead>
+    <tbody>
+    {% for s in tanpa_dokumen %}
+      <tr>
+        <td class="nowrap">{{ s.nomor_induk }}</td>
+        <td><a href="/siswa/{{ s.id }}"><strong>{{ s.nama }}</strong></a></td>
+        <td class="nowrap">{{ s.tingkat_label }} - {{ s.rombel_nama }}</td>
+        <td><a class="btn btn-small" href="/siswa/{{ s.id }}">Tindak Lanjut</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  <p class="muted">Catatan konseling ditulis dari halaman buku induk siswa (bagian "Catatan Konseling BK") dan bersifat rahasia — hanya Guru BK dan Kepala Sekolah yang dapat membacanya.</p>
+</section>
+{% endblock %}

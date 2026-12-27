@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Absensi{% endblock %}
+{% block heading %}Absensi{% endblock %}
+{% block content %}
+{% if terkunci %}
+<div class="alert alert-warning">Semester rombel ini telah <strong>terkunci</strong> (rapor diterbitkan). Perubahan absensi hanya oleh TU/Kepala Sekolah.</div>
+{% endif %}
+
+{% match jadwal_id %}
+  {% when Some(jid) %}
+  <section class="card">
+    <p class="muted">Absensi per jam pelajaran ({{ sumber_label }}) — guru pengampu mencatat kehadiran kelasnya pada JP ini.</p>
+    <form method="get" action="/mengajar/{{ jid }}" class="filter-bar">
+      <label>Tanggal
+        <input type="date" name="tanggal" value="{{ tanggal }}">
+      </label>
+      <div class="filter-actions"><button class="btn" type="submit">Muat Tanggal</button></div>
+    </form>
+  </section>
+  <form method="post" action="/mengajar/{{ jid }}/absensi">
+    <input type="hidden" name="tanggal" value="{{ tanggal }}">
+    {% if !bisa_simpan %}<p class="muted">Semester terkunci — formulir dinonaktifkan untuk peran Anda.</p>{% endif %}
+    <section class="card">
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>No. Induk</th><th>Nama</th><th>Status Kehadiran</th><th>Keterangan</th></tr></thead>
+        <tbody>
+        {% for r in rows %}
+          <tr>
+            <td class="nowrap">{{ r.nomor_induk }}</td>
+            <td><strong>{{ r.nama }}</strong></td>
+            <td>
+              <select name="status_{{ r.siswa_id }}" class="absensi-select" {% if !bisa_simpan %}disabled{% endif %}>
+                <option value="Hadir" {% if r.sel_hadir %}selected{% endif %}>Hadir</option>
+                <option value="Izin" {% if r.sel_izin %}selected{% endif %}>Izin</option>
+                <option value="Sakit" {% if r.sel_sakit %}selected{% endif %}>Sakit</option>
+                <option value="Alpa" {% if r.sel_alpa %}selected{% endif %}>Alpa</option>
+              </select>
+            </td>
+            <td><input type="text" name="ket_{{ r.siswa_id }}" class="ket-input" placeholder=" opsional" {% if !bisa_simpan %}disabled{% endif %}></td>
+          </tr>
+        {% endfor %}
+        {% if rows.is_empty() %}
+          <tr><td colspan="4" class="muted center">Tidak ada siswa aktif pada rombel ini.</td></tr>
+        {% endif %}
+        </tbody>
+      </table></div>
+      {% if bisa_simpan %}<div class="actions"><button class="btn btn-primary" type="submit">Simpan Absensi JP</button><a class="btn" href="/mengajar">Kembali</a></div>{% endif %}
+    </section>
+  </form>
+  {% when None %}
+  <section class="card">
+    <form method="get" action="/absensi" class="filter-bar">
+      <label>Tanggal
+        <input type="date" name="tanggal" value="{{ tanggal }}">
+      </label>
+      <label>Rombel
+        <select name="rombel_id">
+          {% for r in rombel_options %}
+          <option value="{{ r.id }}" {% if r.id == rombel_id %}selected{% endif %}>{{ r.label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <div class="filter-actions"><button class="btn" type="submit">Muat Kelas</button></div>
+    </form>
+  </section>
+  <form method="post" action="/absensi/simpan" id="absensiForm">
+    <input type="hidden" name="tanggal" value="{{ tanggal }}">
+    <input type="hidden" name="rombel_id" value="{{ rombel_id }}">
+    <section class="card">
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>No. Induk</th><th>Nama</th><th>Status Kehadiran</th><th>Keterangan</th></tr></thead>
+        <tbody>
+        {% for r in rows %}
+          <tr>
+            <td class="nowrap">{{ r.nomor_induk }}</td>
+            <td><strong>{{ r.nama }}</strong></td>
+            <td>
+              <select name="status_{{ r.siswa_id }}" class="absensi-select" {% if !bisa_simpan %}disabled{% endif %}>
+                <option value="Hadir" {% if r.sel_hadir %}selected{% endif %}>Hadir</option>
+                <option value="Izin" {% if r.sel_izin %}selected{% endif %}>Izin</option>
+                <option value="Sakit" {% if r.sel_sakit %}selected{% endif %}>Sakit</option>
+                <option value="Alpa" {% if r.sel_alpa %}selected{% endif %}>Alpa</option>
+              </select>
+            </td>
+            <td><input type="text" name="ket_{{ r.siswa_id }}" class="ket-input" placeholder=" opsional" {% if !bisa_simpan %}disabled{% endif %}></td>
+          </tr>
+        {% endfor %}
+        {% if rows.is_empty() %}
+          <tr><td colspan="4" class="muted center">Tidak ada siswa aktif pada rombel ini.</td></tr>
+        {% endif %}
+        </tbody>
+      </table></div>
+      {% if bisa_simpan %}<div class="actions"><button class="btn btn-primary" type="submit">Simpan Absensi Harian</button></div>{% endif %}
+    </section>
+  </form>
+{% endmatch %}
+<script>
+(function () {
+  var form = document.getElementById('absensiForm');
+  function loadQ() { try { return JSON.parse(localStorage.getItem('offlineQueue') || '[]'); } catch (e) { return []; } }
+  function saveQ(q) { localStorage.setItem('offlineQueue', JSON.stringify(q)); }
+  async function syncQueue() {
+    if (!navigator.onLine) return;
+    var q = loadQ(); if (!q.length) return;
+    var remaining = [];
+    for (var item of q) {
+      try {
+        var r = await fetch(item.url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: item.body });
+        if (!r.ok) remaining.push(item);
+      } catch (e) { remaining.push(item); }
+    }
+    saveQ(remaining);
+    if (remaining.length < q.length) { alert('Sinkronisasi offline selesai. Memuat ulang data terbaru...'); location.reload(); }
+  }
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      if (!navigator.onLine) {
+        e.preventDefault();
+        var q = loadQ();
+        q.push({ url: form.action, body: new URLSearchParams(new FormData(form)).toString(), ts: Date.now() });
+        saveQ(q);
+        alert('Anda offline. Absensi disimpan di perangkat dan akan dikirim otomatis saat koneksi kembali.');
+      }
+    });
+  }
+  window.addEventListener('online', syncQueue);
+  if (navigator.onLine) syncQueue();
+})();
+</script>
+{% endblock %}

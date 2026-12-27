@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transkrip - {{ siswa.nama }}</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="print-body">
+<div class="no-print print-toolbar">
+  <button class="btn btn-primary" onclick="window.print()">Cetak / Simpan sebagai PDF</button>
+  <a class="btn" href="/siswa/{{ siswa.id }}">Kembali ke Buku Induk</a>
+</div>
+<section class="cetak-page">
+  <div class="kop">
+    <div class="kop-sekolah">{{ sekolah.nama }}</div>
+    <div class="kop-alamat">{{ sekolah.alamat }} &middot; NPSN: {{ sekolah.npsn }}</div>
+  </div>
+  <h2 class="cetak-judul">TRANSKRIP NILAI</h2>
+  <div class="cetak-sub">Nomor Induk: <b>{{ siswa.nomor_induk }}</b> &middot; NISN: <b>{{ siswa.nisn }}</b></div>
+
+  <table class="table-cetak">
+    <tr><th>Nama</th><td>{{ siswa.nama }}</td></tr>
+    <tr><th>Tempat, Tanggal Lahir</th><td>{{ siswa.tempat_lahir }}, {{ siswa.tanggal_lahir }}</td></tr>
+    <tr><th>Jurusan</th><td>{{ siswa.jurusan_nama }} (kelas terakhir: {{ siswa.tingkat_label }} {{ siswa.rombel_nama }})</td></tr>
+    <tr><th>Status</th><td>{{ siswa.status }}</td></tr>
+  </table>
+
+  <h3>Nilai per Mata Pelajaran (Rata-rata Semua Semester)</h3>
+  {% if per_mapel.is_empty() %}
+  <p>Belum ada nilai tercatat.</p>
+  {% else %}
+  <table class="table-cetak">
+    <tr><th>Mata Pelajaran</th><th>Rata-rata</th><th>Predikat</th></tr>
+    {% for m in per_mapel %}
+    <tr><td>{{ m.mapel_nama }}</td><td><strong>{{ m.rata_label }}</strong></td><td>{{ m.predikat }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  <h3>Praktik Kerja Lapangan (PKL)</h3>
+  {% if pkl_rows.is_empty() %}
+  <p>-</p>
+  {% else %}
+  <table class="table-cetak">
+    <tr><th>Industri</th><th>Periode</th><th>Nilai</th></tr>
+    {% for p in pkl_rows %}
+    <tr><td>{{ p.industri }}</td><td>{{ p.mulai }} s.d. {{ p.selesai }}</td><td>{{ p.nilai }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  <h3>Uji Kompetensi Keahlian (UKK) &amp; Sertifikasi</h3>
+  {% if ukk_rows.is_empty() %}
+  <p>-</p>
+  {% else %}
+  <table class="table-cetak">
+    <tr><th>Skema</th><th>LSP</th><th>Hasil</th><th>No. Sertifikat</th></tr>
+    {% for u in ukk_rows %}
+    <tr><td>{{ u.skema }}</td><td>{{ u.lsp }}</td><td>{{ u.hasil }}</td><td>{{ u.nomor_sertifikat }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  <h3>Keterangan Kelulusan</h3>
+  {% match kelulusan %}
+    {% when Some(k) %}
+    <table class="table-cetak">
+      <tr><th>Tahun Lulus</th><td>{{ k.tahun }} ({{ k.tanggal_lulus }})</td></tr>
+      <tr><th>Nomor Ijazah</th><td>{{ k.nomor_ijazah }}</td></tr>
+      <tr><th>Nomor Transkrip</th><td>{{ k.nomor_transkrip }}</td></tr>
+      <tr><th>Predikat</th><td>{{ k.predikat }}</td></tr>
+    </table>
+    {% when None %}
+    <p>- (belum dinyatakan lulus)</p>
+  {% endmatch %}
+
+  <div class="ttd">
+    <div></div>
+    <div>
+      <p>Kepala Sekolah</p>
+      <div class="ttd-space"></div>
+      <p><strong>{{ sekolah.kepala_nama }}</strong><br>NIP. {{ sekolah.kepala_nip }}</p>
+    </div>
+  </div>
+  <div class="cetak-footer">Transkrip dicetak dari Sistem Buku Induk SMK pada {{ tanggal_cetak }}.</div>
+</section>
+</body>
+</html>

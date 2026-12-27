@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Buku Induk Siswa{% endblock %}
+{% block heading %}Buku Induk Siswa{% endblock %}
+{% block content %}
+<section class="card">
+  <form method="get" action="/siswa" class="filter-bar">
+    <label>Cari nama / NISN / No. Induk
+      <input type="text" name="q" value="{{ q }}" placeholder="Ketik kata kunci...">
+    </label>
+    <label>Jurusan
+      <select name="jurusan">
+        <option value="">Semua</option>
+        {% for j in jurusan_list %}
+        <option value="{{ j.id }}" {% if j.selected %}selected{% endif %}>{{ j.label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Tingkat
+      <select name="tingkat">
+        <option value="">Semua</option>
+        <option value="10" {% if f_tingkat == "10" %}selected{% endif %}>X</option>
+        <option value="11" {% if f_tingkat == "11" %}selected{% endif %}>XI</option>
+        <option value="12" {% if f_tingkat == "12" %}selected{% endif %}>XII</option>
+      </select>
+    </label>
+    <label>Status
+      <select name="status">
+        <option value="">Semua</option>
+        <option value="Aktif" {% if f_status == "Aktif" %}selected{% endif %}>Aktif</option>
+        <option value="Lulus" {% if f_status == "Lulus" %}selected{% endif %}>Lulus</option>
+        <option value="Mutasi Keluar" {% if f_status == "Mutasi Keluar" %}selected{% endif %}>Mutasi Keluar</option>
+      </select>
+    </label>
+    <label>Angkatan
+      <select name="tahun">
+        <option value="">Semua</option>
+        {% for t in tahun_list %}
+        <option value="{{ t.value }}" {% if t.selected %}selected{% endif %}>{{ t.label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary">Tampilkan</button>
+      <a class="btn" href="/siswa">Reset</a>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Daftar Siswa <span class="muted">({{ total_data }} data)</span></h2>
+    {% if can_create %}
+    <a class="btn btn-primary" href="/siswa/baru">+ Tambah Siswa</a>
+    {% endif %}
+  </div>
+  <div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr><th>No. Induk</th><th>NISN</th><th>Nama</th><th>Jurusan</th><th>Kelas</th><th>Angkatan</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for s in students %}
+      <tr>
+        <td class="nowrap">{{ s.nomor_induk }}</td>
+        <td class="nowrap">{{ s.nisn }}</td>
+        <td><a href="/siswa/{{ s.id }}"><strong>{{ s.nama }}</strong></a></td>
+        <td>{{ s.jurusan_nama }}</td>
+        <td class="nowrap">{{ s.tingkat_label }} - {{ s.rombel_nama }}</td>
+        <td>{{ s.tahun_masuk }}</td>
+        <td><span class="badge {{ s.status_class }}">{{ s.status }}</span></td>
+        <td class="nowrap">
+          <a class="btn btn-small" href="/siswa/{{ s.id }}">Detail</a>
+          <a class="btn btn-small" href="/cetak/buku-induk/{{ s.id }}" target="_blank">Cetak</a>
+        </td>
+      </tr>
+    {% endfor %}
+    {% if students.is_empty() %}
+      <tr><td colspan="8" class="muted center">Tidak ada data yang cocok dengan kata kunci/filter.</td></tr>
+    {% endif %}
+    </tbody>
+  </table>
+  </div>
+  <div class="pagination">
+    {% if page > 1 %}
+    <a class="btn btn-small" href="/siswa?q={{ q }}&jurusan={{ f_jurusan }}&tingkat={{ f_tingkat }}&status={{ f_status }}&tahun={{ f_tahun }}&page={{ page - 1 }}">&laquo; Sebelumnya</a>
+    {% endif %}
+    <span>Halaman {{ page }} dari {{ total_pages }}</span>
+    {% if page < total_pages %}
+    <a class="btn btn-small" href="/siswa?q={{ q }}&jurusan={{ f_jurusan }}&tingkat={{ f_tingkat }}&status={{ f_status }}&tahun={{ f_tahun }}&page={{ page + 1 }}">Berikutnya &raquo;</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

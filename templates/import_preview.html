@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Pratinjau Import{% endblock %}
+{% block heading %}Pratinjau Import{% endblock %}
+{% block content %}
+<section class="card">
+  <p>Berkas <strong>{{ nama_file }}</strong> — baris valid: <strong>{{ valid_count }}</strong>, baris bermasalah: <strong>{{ errors.len() }}</strong>. Belum ada data yang disimpan pada tahap ini.</p>
+  {% if !errors.is_empty() %}
+  <div class="alert alert-error">
+    <strong>Baris yang dilewati:</strong>
+    <ul class="error-list">
+    {% for e in errors %}
+      <li>{{ e }}</li>
+    {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Nama</th><th>NISN</th><th>Rombel</th><th>Aksi</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr><td><strong>{{ r.nama }}</strong></td><td class="nowrap">{{ r.nisn }}</td><td>{{ r.rombel_label }}</td><td><span class="badge badge-green">{{ r.aksi }}</span></td></tr>
+    {% endfor %}
+    {% if rows.is_empty() %}
+      <tr><td colspan="4" class="muted center">Tidak ada baris valid.</td></tr>
+    {% endif %}
+    </tbody>
+  </table></div>
+  <div class="actions">
+    {% if valid_count > 0 %}
+    <form method="post" action="/import/{{ batch_id }}/simpan" onsubmit="return confirm('Simpan import ini? Siswa baru akan dibuat dan NISN yang ada diperbarui.')">
+      <button class="btn btn-primary" type="submit">Simpan Import ({{ valid_count }} baris)</button>
+    </form>
+    {% endif %}
+    <a class="btn" href="/import">Batal</a>
+  </div>
+</section>
+{% endblock %}

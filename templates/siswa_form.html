@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}Tambah Siswa{% endblock %}
+{% block heading %}Tambah Siswa ke Buku Induk{% endblock %}
+{% block content %}
+{% match error %}
+  {% when Some(e) %}
+  <div class="alert alert-error">{{ e }}</div>
+  {% when None %}
+{% endmatch %}
+
+<form method="post" action="/siswa">
+  <section class="card">
+    <h2>A. Identitas Siswa</h2>
+    <div class="form-grid">
+      <label>No. Induk (kosongkan = otomatis)
+        <input type="text" name="nomor_induk" value="{{ v.nomor_induk }}" placeholder="mis. 2025/PPLG/001">
+      </label>
+      <label>NIS
+        <input type="text" name="nis" value="{{ v.nis }}">
+      </label>
+      <label>NISN (10 digit)
+        <input type="text" name="nisn" value="{{ v.nisn }}" maxlength="10" placeholder="0012345678">
+      </label>
+      <label>Nama Lengkap *
+        <input type="text" name="nama" value="{{ v.nama }}" required>
+      </label>
+      <label>Tempat Lahir
+        <input type="text" name="tempat_lahir" value="{{ v.tempat_lahir }}">
+      </label>
+      <label>Tanggal Lahir
+        <input type="date" name="tanggal_lahir" value="{{ v.tanggal_lahir }}">
+      </label>
+      <label>Jenis Kelamin
+        <select name="jenis_kelamin">
+          <option value="L" {% if v.jenis_kelamin == "L" %}selected{% endif %}>Laki-laki</option>
+          <option value="P" {% if v.jenis_kelamin == "P" %}selected{% endif %}>Perempuan</option>
+        </select>
+      </label>
+      <label>Agama
+        <select name="agama">
+          <option value="">-</option>
+          <option value="Islam" {% if v.agama == "Islam" %}selected{% endif %}>Islam</option>
+          <option value="Kristen" {% if v.agama == "Kristen" %}selected{% endif %}>Kristen</option>
+          <option value="Katolik" {% if v.agama == "Katolik" %}selected{% endif %}>Katolik</option>
+          <option value="Hindu" {% if v.agama == "Hindu" %}selected{% endif %}>Hindu</option>
+          <option value="Buddha" {% if v.agama == "Buddha" %}selected{% endif %}>Buddha</option>
+          <option value="Khonghucu" {% if v.agama == "Khonghucu" %}selected{% endif %}>Khonghucu</option>
+        </select>
+      </label>
+      <label class="span-2">Alamat Siswa
+        <textarea name="alamat" rows="2">{{ v.alamat }}</textarea>
+      </label>
+      <label>Telepon / HP
+        <input type="text" name="telepon" value="{{ v.telepon }}">
+      </label>
+      <label>Email
+        <input type="email" name="email" value="{{ v.email }}">
+      </label>
+      <label>Golongan Darah
+        <select name="gol_darah">
+          <option value="">-</option>
+          <option value="A" {% if v.gol_darah == "A" %}selected{% endif %}>A</option>
+          <option value="B" {% if v.gol_darah == "B" %}selected{% endif %}>B</option>
+          <option value="AB" {% if v.gol_darah == "AB" %}selected{% endif %}>AB</option>
+          <option value="O" {% if v.gol_darah == "O" %}selected{% endif %}>O</option>
+        </select>
+      </label>
+      <label>Tinggi Badan (cm)
+        <input type="number" name="tinggi_badan">
+      </label>
+      <label>Berat Badan (kg)
+        <input type="number" name="berat_badan">
+      </label>
+      <label>Bahasa di Rumah
+        <input type="text" name="bahasa_rumah" value="{{ v.bahasa_rumah }}">
+      </label>
+      <label>Anak Ke-
+        <input type="number" name="anak_ke">
+      </label>
+      <label>Jumlah Saudara
+        <input type="number" name="jumlah_saudara">
+      </label>
+      <label class="span-2">Keterangan Kesehatan / Fisik
+        <textarea name="keterangan_kesehatan" rows="2">{{ v.keterangan_kesehatan }}</textarea>
+      </label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>B. Masuk &amp; Penempatan Kelas</h2>
+    <div class="form-grid">
+      <label>Status Awal
+        <select name="status_awal">
+          <option value="Baru">Siswa Baru</option>
+          <option value="Pindahan">Pindahan / Mutasi Masuk</option>
+        </select>
+      </label>
+      <label>Tanggal Masuk
+        <input type="date" name="tanggal_masuk">
+      </label>
+      <label>Tahun Masuk (Angkatan)
+        <input type="number" name="tahun_masuk" value="{{ tahun_default }}" required>
+      </label>
+      <label>Rombel / Kelas *
+        <select name="rombel_id" required>
+          <option value="">-- Pilih kelas --</option>
+          {% for r in rombel_list %}
+          <option value="{{ r.id }}">{{ r.label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <p class="muted">Jurusan dan tingkat otomatis mengikuti rombel yang dipilih. Riwayat kelas pertama dicatat sebagai penempatan awal.</p>
+  </section>
+
+  <section class="card">
+    <h2>C. Pendidikan Sebelumnya</h2>
+    <div class="form-grid">
+      <label>Jenjang
+        <select name="jenjang_asal">
+          <option value="SMP/MTs">SMP/MTs</option>
+          <option value="SD/MI">SD/MI</option>
+          <option value="Paket B">Paket B (setara SMP)</option>
+          <option value="Lainnya">Lainnya</option>
+        </select>
+      </label>
+      <label>Nama Sekolah Asal
+        <input type="text" name="asal_sekolah">
+      </label>
+      <label>Alamat Sekolah Asal
+        <input type="text" name="asal_alamat">
+      </label>
+      <label>Tahun Lulus
+        <input type="number" name="tahun_lulus_asal">
+      </label>
+      <label>Nomor Ijazah / SKL
+        <input type="text" name="ijazah_asal_nomor">
+      </label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>D. Keterangan Orang Tua</h2>
+    <h3>Ayah</h3>
+    <div class="form-grid">
+      <label>Nama Ayah <input type="text" name="ayah_nama"></label>
+      <label>NIK Ayah <input type="text" name="ayah_nik" maxlength="16"></label>
+      <label>Pendidikan Ayah <input type="text" name="ayah_pendidikan" placeholder="mis. SMA, Sarjana"></label>
+      <label>Pekerjaan Ayah <input type="text" name="ayah_pekerjaan"></label>
+      <label>Penghasilan Ayah
+        <select name="ayah_penghasilan">
+          <option value="">-</option>
+          <option>&lt; Rp1.000.000</option>
+          <option>Rp1.000.000 - Rp2.000.000</option>
+          <option>Rp2.000.000 - Rp3.000.000</option>
+          <option>Rp3.000.000 - Rp5.000.000</option>
+          <option>&gt; Rp5.000.000</option>
+        </select>
+      </label>
+      <label>Agama Ayah
+        <select name="ayah_agama"><option value="">-</option><option>Islam</option><option>Kristen</option><option>Katolik</option><option>Hindu</option><option>Buddha</option><option>Khonghucu</option></select>
+      </label>
+      <label>Alamat Ayah <input type="text" name="ayah_alamat"></label>
+      <label>Telepon Ayah <input type="text" name="ayah_telepon"></label>
+    </div>
+    <h3>Ibu</h3>
+    <div class="form-grid">
+      <label>Nama Ibu <input type="text" name="ibu_nama"></label>
+      <label>NIK Ibu <input type="text" name="ibu_nik" maxlength="16"></label>
+      <label>Pendidikan Ibu <input type="text" name="ibu_pendidikan" placeholder="mis. SMA, Sarjana"></label>
+      <label>Pekerjaan Ibu <input type="text" name="ibu_pekerjaan"></label>
+      <label>Penghasilan Ibu
+        <select name="ibu_penghasilan">
+          <option value="">-</option>
+          <option>&lt; Rp1.000.000</option>
+          <option>Rp1.000.000 - Rp2.000.000</option>
+          <option>Rp2.000.000 - Rp3.000.000</option>
+          <option>Rp3.000.000 - Rp5.000.000</option>
+          <option>&gt; Rp5.000.000</option>
+        </select>
+      </label>
+      <label>Agama Ibu
+        <select name="ibu_agama"><option value="">-</option><option>Islam</option><option>Kristen</option><option>Katolik</option><option>Hindu</option><option>Buddha</option><option>Khonghucu</option></select>
+      </label>
+      <label>Alamat Ibu <input type="text" name="ibu_alamat"></label>
+      <label>Telepon Ibu <input type="text" name="ibu_telepon"></label>
+    </div>
+    <h3>Wali (bila tidak tinggal dengan orang tua)</h3>
+    <div class="form-grid">
+      <label>Nama Wali <input type="text" name="wali_nama"></label>
+      <label>NIK Wali <input type="text" name="wali_nik" maxlength="16"></label>
+      <label>Pendidikan Wali <input type="text" name="wali_pendidikan"></label>
+      <label>Pekerjaan Wali <input type="text" name="wali_pekerjaan"></label>
+      <label>Penghasilan Wali
+        <select name="wali_penghasilan">
+          <option value="">-</option>
+          <option>&lt; Rp1.000.000</option>
+          <option>Rp1.000.000 - Rp2.000.000</option>
+          <option>Rp2.000.000 - Rp3.000.000</option>
+          <option>Rp3.000.000 - Rp5.000.000</option>
+          <option>&gt; Rp5.000.000</option>
+        </select>
+      </label>
+      <label>Agama Wali
+        <select name="wali_agama"><option value="">-</option><option>Islam</option><option>Kristen</option><option>Katolik</option><option>Hindu</option><option>Buddha</option><option>Khonghucu</option></select>
+      </label>
+      <label>Alamat Wali <input type="text" name="wali_alamat"></label>
+      <label>Telepon Wali <input type="text" name="wali_telepon"></label>
+      <label class="span-2">Keterangan Wali <input type="text" name="wali_keterangan" placeholder="mis. kakak kandung / paman"></label>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button type="submit" class="btn btn-primary">Simpan ke Buku Induk</button>
+    <a class="btn" href="/siswa">Batal</a>
+  </div>
+</form>
+{% endblock %}

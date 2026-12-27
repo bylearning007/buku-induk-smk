@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-num">{{ total_aktif }}</div>
+    <div class="stat-label">Siswa Aktif</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ total_semua }}</div>
+    <div class="stat-label">Total Buku Induk</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ total_jurusan }}</div>
+    <div class="stat-label">Jurusan Terdata</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Siswa per Jurusan</h2>
+    {% if stat_jurusan.is_empty() %}
+    <p class="muted">Belum ada data siswa.</p>
+    {% else %}
+    <table class="table">
+      <thead><tr><th>Jurusan</th><th class="num">Jumlah</th></tr></thead>
+      <tbody>
+      {% for s in stat_jurusan %}
+        <tr><td>{{ s.label }}</td><td class="num">{{ s.jumlah }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </section>
+  <section class="card">
+    <h2>Status Siswa</h2>
+    {% if stat_status.is_empty() %}
+    <p class="muted">Belum ada data siswa.</p>
+    {% else %}
+    <table class="table">
+      <thead><tr><th>Status</th><th class="num">Jumlah</th></tr></thead>
+      <tbody>
+      {% for s in stat_status %}
+        <tr><td>{{ s.label }}</td><td class="num">{{ s.jumlah }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <h2>Tren Angkatan (Tahun Masuk)</h2>
+  {% if tren_angkatan.is_empty() %}
+  <p class="muted">Belum ada data siswa.</p>
+  {% else %}
+  {% for s in tren_angkatan %}
+  <div class="bar-row">
+    <span class="bar-label">{{ s.label }}</span>
+    <div class="bar-track"><div class="bar-fill" style="width: {{ s.persen }}%"></div></div>
+    <span class="bar-num">{{ s.jumlah }}</span>
+  </div>
+  {% endfor %}
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Akses Cepat</h2>
+  <div class="actions">
+    <a class="btn btn-primary" href="/siswa">Kelola Buku Induk</a>
+    <a class="btn" href="/siswa/baru">Tambah Siswa Baru</a>
+    <a class="btn" href="/master">Master Data</a>
+    <a class="btn" href="/cetak/angkatan?tahun=2025">Cetak Buku Induk Angkatan 2025</a>
+    <a class="btn" href="/export/buku-induk-zip?tahun=2025">ZIP Cetak Massal 2025</a>
+    <a class="btn" href="/tahun-ajaran-baru">Kenaikan Kelas</a>
+    <a class="btn" href="/import">Import Data</a>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Aktivitas Terakhir</h2>
+  {% if recent_audit.is_empty() %}
+  <p class="muted">Belum ada aktivitas tercatat.</p>
+  {% else %}
+  <table class="table">
+    <thead><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Detail</th></tr></thead>
+    <tbody>
+    {% for a in recent_audit %}
+      <tr>
+        <td class="nowrap">{{ a.created_at }}</td>
+        <td>{{ a.nama_user }}</td>
+        <td><span class="badge badge-gray">{{ a.aksi }}</span></td>
+        <td>{{ a.detail }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endblock %}

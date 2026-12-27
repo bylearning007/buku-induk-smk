@@ -1,0 +1,26 @@
+[package]
+name = "buku-induk-smk"
+version = "0.1.0"
+edition = "2021"
+description = "Aplikasi Buku Induk Siswa SMK - Fase 1 (Axum + SQLx + Askama SSR)"
+
+[dependencies]
+axum = { version = "0.8", features = ["multipart"] }
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sqlx = { version = "0.8", features = ["any", "postgres", "sqlite", "runtime-tokio"] }
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+argon2 = "0.5"
+password-hash = { version = "0.5", features = ["std"] }
+rand = "0.8"
+askama = "0.12"
+hmac = "0.12"
+sha1 = "0.10"
+sha2 = "0.10"
+calamine = "0.26"
+zip = { version = "=2.2.2", default-features = false }
+
+[profile.dev]
+debug = 0

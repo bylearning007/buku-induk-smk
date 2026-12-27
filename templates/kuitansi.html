@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuitansi {{ p.nomor_kuitansi }}</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="print-body">
+<div class="no-print print-toolbar">
+  <button class="btn btn-primary" onclick="window.print()">Cetak / Simpan sebagai PDF</button>
+  <a class="btn" href="/keuangan/pembayaran">Kembali</a>
+</div>
+<section class="cetak-page">
+  <div class="kop">
+    <div class="kop-sekolah">{{ sekolah.nama }}</div>
+    <div class="kop-alamat">{{ sekolah.alamat }} &middot; NPSN: {{ sekolah.npsn }}</div>
+  </div>
+  <h2 class="cetak-judul">KUITANSI PEMBAYARAN</h2>
+  <div class="cetak-sub">Nomor: <b>{{ p.nomor_kuitansi }}</b></div>
+  <table class="table-cetak">
+    <tr><th>Tanggal Terima</th><td>{{ p.created_at }}</td></tr>
+    <tr><th>Telah Diterima Dari</th><td>{{ p.dibayar_oleh }}</td></tr>
+    <tr><th>Untuk Pembayaran</th><td>{{ p.jenis_nama }} — Periode {{ periode }} ({{ p.siswa_nama }})</td></tr>
+    <tr><th>Metode</th><td>{{ p.metode }} ({{ p.kanal }}){% if !p.bukti_nomor.is_empty() %} &middot; Bukti: {{ p.bukti_nomor }}{% endif %}{% if !p.gateway_ref.is_empty() %} &middot; Ref: {{ p.gateway_ref }}{% endif %}</td></tr>
+    <tr><th>Jumlah</th><td><strong>{{ p.jumlah_label }}</strong></td></tr>
+    <tr><th>Status</th><td>{{ p.status }} &middot; Dicatat oleh {{ p.dicatat_oleh_nama }}</td></tr>
+  </table>
+  <div class="ttd">
+    <div>
+      <p>Penyetor</p>
+      <div class="ttd-space"></div>
+      <p>( {{ p.dibayar_oleh }} )</p>
+    </div>
+    <div>
+      <p>Bendahara / Petugas Penerima</p>
+      <div class="ttd-space"></div>
+      <p>( ........................ )</p>
+    </div>
+  </div>
+  <div class="cetak-footer">Kuitansi diterbitkan sistem pada {{ tanggal_cetak }}. Simpan sebagai bukti pembayaran yang sah.</div>
+</section>
+</body>
+</html>

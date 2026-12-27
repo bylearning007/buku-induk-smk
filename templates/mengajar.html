@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Mengajar Saya{% endblock %}
+{% block heading %}Portal Guru — Mengajar Saya{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>Jadwal Mengajar Hari Ini — {{ guru_nama }}</h2>
+  {% if jadwal_hari_ini.is_empty() %}
+  <p class="muted">Tidak ada jadwal mengajar hari ini.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>JP</th><th>Mata Pelajaran</th><th>Rombel</th><th>Ruang</th><th>Aksi</th></tr></thead>
+    <tbody>
+    {% for j in jadwal_hari_ini %}
+      <tr>
+        <td class="nowrap">{{ j.jp_label }}</td>
+        <td>{{ j.mapel_nama }}</td>
+        <td>{{ j.rombel_nama }}</td>
+        <td>{{ j.ruang }}</td>
+        <td class="nowrap">
+          <a class="btn btn-small btn-primary" href="/mengajar/{{ j.jadwal_id }}">Absensi JP Ini</a>
+          <a class="btn btn-small" href="/jadwal">Jadwal Lengkap</a>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  <p class="muted">Input nilai dilakukan dari halaman buku induk siswa (bagian Nilai) — hanya untuk mata pelajaran &amp; rombel sesuai penugasan mengajar Anda.</p>
+</section>
+
+<section class="card">
+  <h2>Penugasan Mengajar (Tahun Ajaran Aktif)</h2>
+  {% if penugasan.is_empty() %}
+  <p class="muted">Belum ada penugasan. Hubungi Tata Usaha untuk penetapan SK pembagian tugas.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Semester</th><th>Mata Pelajaran</th><th>Rombel</th><th>JP/Minggu</th><th>No. SK</th></tr></thead>
+    <tbody>
+    {% for p in penugasan %}
+      <tr><td>{{ p.semester }}</td><td>{{ p.mapel_nama }}</td><td>{{ p.rombel_nama }}</td><td>{{ p.jp }}</td><td class="nowrap">{{ p.sk_nomor }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</section>
+{% endblock %}

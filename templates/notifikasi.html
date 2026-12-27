@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Notifikasi{% endblock %}
+{% block heading %}Notifikasi{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="card-head">
+    <h2>Pemberitahuan untuk Anda</h2>
+    <form method="post" action="/notifikasi/baca-semua"><button class="btn btn-small" type="submit">Tandai Semua Dibaca</button></form>
+  </div>
+  {% if rows.is_empty() %}
+  <p class="muted">Tidak ada notifikasi.</p>
+  {% else %}
+  <ul class="notif-list">
+  {% for n in rows %}
+    <li class="notif-item {% if !n.dibaca %}notif-unread{% endif %}">
+      <div class="notif-main">
+        <div class="notif-judul">{{ n.judul }} {% if !n.dibaca %}<span class="badge badge-amber">baru</span>{% endif %}</div>
+        <div>{{ n.pesan }}</div>
+        <div class="muted small">{{ n.created_at }}</div>
+      </div>
+      {% if !n.dibaca %}
+      <form method="post" action="/notifikasi/{{ n.id }}/baca"><button class="btn btn-small" type="submit">Tandai Dibaca</button></form>
+      {% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endblock %}

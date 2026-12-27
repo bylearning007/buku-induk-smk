@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Pembayaran{% endblock %}
+{% block heading %}Pembayaran &amp; Verifikasi{% endblock %}
+{% block content %}
+<section class="card">
+  <form method="get" action="/keuangan/pembayaran" class="filter-bar">
+    <label>Status
+      <select name="status">
+        <option value="">Semua</option>
+        <option value="Menunggu Verifikasi" {% if f_status == "Menunggu Verifikasi" %}selected{% endif %}>Menunggu Verifikasi</option>
+        <option value="Terverifikasi" {% if f_status == "Terverifikasi" %}selected{% endif %}>Terverifikasi</option>
+        <option value="Ditolak" {% if f_status == "Ditolak" %}selected{% endif %}>Ditolak</option>
+        <option value="Dikembalikan" {% if f_status == "Dikembalikan" %}selected{% endif %}>Dikembalikan</option>
+      </select>
+    </label>
+    <div class="filter-actions"><button class="btn btn-primary" type="submit">Tampilkan</button></div>
+  </form>
+  <p class="muted">Pembayaran manual/gateway berstatus <i>Menunggu Verifikasi</i> harus diverifikasi bendahara/kepsek/TU lain (bukan pencatatnya). Pembayaran gateway terverifikasi otomatis melalui callback provider (webhook bertanda tangan).</p>
+</section>
+
+<section class="card">
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Tanggal</th><th>Siswa/Pendaftar</th><th>Jenis</th><th>Jumlah</th><th>Metode</th><th>Bukti/Ref</th><th>Dicatat Oleh</th><th>Status</th><th>Kuitansi</th><th>Aksi</th></tr></thead>
+    <tbody>
+    {% for p in rows %}
+      <tr>
+        <td class="nowrap">{{ p.created_at }}</td>
+        <td>{{ p.siswa_nama }}</td>
+        <td>{{ p.jenis_nama }}</td>
+        <td class="nowrap"><strong>{{ p.jumlah_label }}</strong></td>
+        <td>{{ p.metode }}<br><span class="muted">({{ p.kanal }})</span></td>
+        <td class="nowrap">{{ p.bukti_nomor }}{% if !p.gateway_ref.is_empty() %}<br><span class="muted">{{ p.gateway_ref }}</span>{% endif %}</td>
+        <td>{{ p.dicatat_oleh_nama }}</td>
+        <td><span class="badge {{ p.status_class }}">{{ p.status }}</span></td>
+        <td class="nowrap">{{ p.nomor_kuitansi }}</td>
+        <td class="nowrap">
+          {% if p.can_verify %}
+          <form method="post" action="/keuangan/pembayaran/{{ p.id }}/verifikasi"><button class="btn btn-small btn-primary" type="submit">Verifikasi</button></form>
+          <form method="post" action="/keuangan/pembayaran/{{ p.id }}/tolak" onsubmit="return confirm('Tolak pembayaran ini?')"><button class="btn btn-small btn-danger" type="submit">Tolak</button></form>
+          {% endif %}
+          {% if p.status == "Terverifikasi" %}
+          <a class="btn btn-small" href="/keuangan/kuitansi/{{ p.id }}" target="_blank">Kuitansi</a>
+          {% endif %}
+          {% if p.can_refund %}
+          <form method="post" action="/keuangan/pembayaran/{{ p.id }}/kembali" onsubmit="return confirm('Tandai pembayaran ini dikembalikan (refund)? Status tagihan akan dihitung ulang.')"><button class="btn btn-small btn-danger" type="submit">Refund</button></form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    {% if rows.is_empty() %}
+      <tr><td colspan="10" class="muted center">Tidak ada pembayaran pada filter ini.</td></tr>
+    {% endif %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

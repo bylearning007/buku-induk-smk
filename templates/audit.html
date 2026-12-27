@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Audit Log{% endblock %}
+{% block heading %}Audit Log{% endblock %}
+{% block content %}
+<section class="card">
+  <p class="muted">Catatan perubahan tidak dapat diubah atau dihapus oleh pengguna. Menampilkan 200 aktivitas terakhir.</p>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Entitas</th><th>Detail</th></tr></thead>
+    <tbody>
+    {% for a in rows %}
+      <tr>
+        <td class="nowrap">{{ a.created_at }}</td>
+        <td>{{ a.nama_user }}</td>
+        <td><span class="badge badge-gray">{{ a.aksi }}</span></td>
+        <td>{{ a.entitas }}</td>
+        <td>{{ a.detail }}</td>
+      </tr>
+    {% endfor %}
+    {% if rows.is_empty() %}
+      <tr><td colspan="5" class="muted center">Belum ada catatan audit.</td></tr>
+    {% endif %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

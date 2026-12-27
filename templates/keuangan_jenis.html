@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Jenis Tagihan{% endblock %}
+{% block heading %}Jenis Tagihan{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Kode</th><th>Nama</th><th>Nominal</th><th>Frekuensi</th><th>Konteks</th><th>Status</th>{% if can_manage %}<th>Aksi</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for j in rows %}
+      <tr><td class="nowrap">{{ j.kode }}</td><td><strong>{{ j.nama }}</strong></td><td>{{ j.nominal_label }}</td><td>{{ j.frekuensi }}</td><td>{{ j.konteks }}</td><td>{{ j.aktif_label }}</td>
+      {% if can_manage %}<td><form method="post" action="/keuangan/jenis/{{ j.id }}/status"><button class="btn btn-small" type="submit">Ubah Status</button></form></td>{% endif %}
+      </tr>
+    {% endfor %}
+    {% if rows.is_empty() %}
+      <tr><td colspan="7" class="muted center">Belum ada jenis tagihan.</td></tr>
+    {% endif %}
+    </tbody>
+  </table></div>
+  {% if can_manage %}
+  <details class="add-box"><summary class="btn btn-primary">+ Tambah Jenis Tagihan</summary>
+    <form method="post" action="/keuangan/jenis" class="form-grid">
+      <label>Kode <input name="kode" placeholder="mis. SPP"></label>
+      <label>Nama * <input name="nama" required></label>
+      <label>Nominal (Rp) * <input name="nominal" required placeholder="150000"></label>
+      <label>Frekuensi
+        <select name="frekuensi"><option>Sekali</option><option>Bulanan</option><option>Semesteran</option></select>
+      </label>
+      <label>Konteks
+        <select name="konteks"><option value="berkala">Berkala (SPP/iuran)</option><option value="daftar_ulang">Daftar Ulang</option><option value="pendaftaran">Pendaftaran PPDB</option></select>
+      </label>
+      <label>Tahun Ajaran (kosong = semua)
+        <select name="tahun_ajaran_id"><option value="">-- Semua --</option>
+        {% for t in ta_options %}<option value="{{ t.id }}">{{ t.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <button class="btn btn-primary" type="submit">Simpan Jenis</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+{% endblock %}

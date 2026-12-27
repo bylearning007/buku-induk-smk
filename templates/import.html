@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Import Data{% endblock %}
+{% block heading %}Import / Export Data{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>Import Siswa (Dapodik / Excel / CSV)</h2>
+  <ol class="steps">
+    <li>Unduh <a href="/import/template.csv">template CSV</a> dan isi sesuai kolom (kolom wajib: <b>nama</b> dan <b>rombel_nama</b> — nama rombel harus sama persis dengan rombel yang ada, mis. <i>X PPLG 1</i>).</li>
+    <li>Unggah berkas (.csv/.xlsx, maks 10 MB). Sistem melakukan <b>pratinjau validasi</b> terlebih dahulu — belum ada data yang disimpan.</li>
+    <li>Periksa baris valid &amp; kesalahan, lalu tekan <b>Simpan Import</b>. NISN yang sudah ada akan <b>diperbarui</b> (sinkron), bukan diduplikasi.</li>
+  </ol>
+  <form method="post" action="/import/pratinjau" enctype="multipart/form-data" class="upload-row">
+    <label>Berkas CSV / Excel
+      <input type="file" name="file" accept=".csv,.xlsx,.txt" required>
+    </label>
+    <button class="btn btn-primary" type="submit">Periksa (Pratinjau)</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Export Data</h2>
+  <div class="actions">
+    <a class="btn" href="/export/siswa.csv">Export Buku Induk (CSV)</a>
+    <a class="btn" href="/export/buku-induk-zip?tahun=2025">ZIP Cetak Buku Induk Angkatan 2025</a>
+    <a class="btn" href="/export/buku-induk-zip?tahun=2023">ZIP Cetak Buku Induk Angkatan 2023</a>
+  </div>
+  <p class="muted">ZIP massal berisi berkas HTML per siswa dengan tata letak buku induk resmi — buka tiap berkas lalu Cetak/Simpan PDF dari peramban, atau gunakan menu Cetak per angkatan di daftar siswa.</p>
+</section>
+
+<section class="card">
+  <h2>Riwayat Import</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Tanggal</th><th>Berkas</th><th>Status</th><th>Total Baris</th><th>Berhasil</th><th>Gagal</th></tr></thead>
+    <tbody>
+    {% for b in batches %}
+      <tr>
+        <td class="nowrap">{{ b.created_at }}</td>
+        <td>{{ b.nama_file }}</td>
+        <td><span class="badge badge-gray">{{ b.status }}</span></td>
+        <td class="num">{{ b.total }}</td>
+        <td class="num">{{ b.berhasil }}</td>
+        <td class="num">{{ b.gagal }}</td>
+      </tr>
+    {% endfor %}
+    {% if batches.is_empty() %}
+      <tr><td colspan="6" class="muted center">Belum ada riwayat import.</td></tr>
+    {% endif %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

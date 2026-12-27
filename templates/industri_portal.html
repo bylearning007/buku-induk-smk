@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Portal Industri{% endblock %}
+{% block heading %}Portal Mitra Industri{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="card-head">
+    <h2>{{ industri_nama }}</h2>
+    {% if mou_warning %}<span class="badge badge-amber">MoU berakhir {{ mou_selesai }} (≤ 90 hari)</span>{% endif %}
+  </div>
+  <p class="muted">Kelola siswa PKL di perusahaan Anda: setujui jurnal harian dan berikan nilai PKL.</p>
+</section>
+
+<section class="card">
+  <h2>Jurnal Menunggu Persetujuan</h2>
+  {% if jurnal_pending.is_empty() %}
+  <p class="muted">Tidak ada jurnal menunggu.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Jam</th><th>Aksi</th></tr></thead>
+    <tbody>
+    {% for j in jurnal_pending %}
+      <tr>
+        <td class="nowrap">{{ j.tanggal }}</td>
+        <td>{{ j.kegiatan }}</td>
+        <td class="nowrap">{{ j.jam_mulai }} - {{ j.jam_selesai }}</td>
+        <td>
+          <form method="post" action="/jurnal/{{ j.id }}/setujui" class="inline-action">
+            <input name="komentar" placeholder="Komentar (opsional)">
+            <button class="btn btn-small btn-primary" type="submit">Setujui</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Siswa PKL di Perusahaan Anda</h2>
+  {% if placements.is_empty() %}
+  <p class="muted">Belum ada siswa ditempatkan.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Siswa</th><th>Kelas</th><th>Periode</th><th>Nilai Saat Ini</th><th>Beri Nilai</th></tr></thead>
+    <tbody>
+    {% for p in placements %}
+      <tr>
+        <td><strong>{{ p.siswa_nama }}</strong></td>
+        <td class="nowrap">{{ p.kelas_label }}</td>
+        <td class="nowrap">{{ p.periode }}</td>
+        <td>{{ p.nilai }}</td>
+        <td>
+          <form method="post" action="/industri-saya/nilai" class="inline-action">
+            <input type="hidden" name="pkl_id" value="{{ p.pkl_id }}">
+            <input name="nilai" placeholder="mis. 88 / Sangat Baik" required>
+            <button class="btn btn-small btn-primary" type="submit">Simpan</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Perkembangan Anak{% endblock %}
+{% block heading %}Perkembangan Anak{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="card-head">
+    <div>
+      <h2>{{ siswa.nama }}</h2>
+      <div class="muted">No. Induk {{ siswa.nomor_induk }} &middot; NISN {{ siswa.nisn }} &middot; {{ siswa.jurusan_nama }} - {{ siswa.tingkat_label }} {{ siswa.rombel_nama }}</div>
+    </div>
+    <a class="btn" href="/orangtua-saya">Kembali</a>
+  </div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Kehadiran (Semester Berjalan)</h2>
+    <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:0">
+      <div class="stat-card"><div class="stat-num">{{ hadir }}</div><div class="stat-label">Hadir</div></div>
+      <div class="stat-card"><div class="stat-num">{{ izin }}</div><div class="stat-label">Izin</div></div>
+      <div class="stat-card"><div class="stat-num">{{ sakit }}</div><div class="stat-label">Sakit</div></div>
+      <div class="stat-card"><div class="stat-num">{{ alpa }}</div><div class="stat-label">Alpa</div></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Jadwal Pelajaran</h2>
+    {% if jadwal_rows.is_empty() %}
+    <p class="muted">Belum ada jadwal semester ini.</p>
+    {% else %}
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Hari</th><th>JP</th><th>Mapel</th><th>Guru</th></tr></thead>
+      <tbody>
+      {% for j in jadwal_rows %}
+        <tr><td class="nowrap">{{ j.hari_label }}</td><td class="nowrap">{{ j.jp_label }}</td><td>{{ j.mapel_nama }}</td><td>{{ j.guru_nama }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <h2>Nilai Semester Berjalan</h2>
+  {% if nilai_rows.is_empty() %}
+  <p class="muted">Belum ada nilai pada semester ini.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Mata Pelajaran</th><th>Komponen</th><th>Nilai</th><th>Predikat</th><th>Deskripsi</th></tr></thead>
+    <tbody>
+    {% for n in nilai_rows %}
+      <tr><td>{{ n.mapel_nama }}</td><td>{{ n.komponen }}</td><td><strong>{{ n.nilai_label }}</strong></td><td>{{ n.predikat }}</td><td>{{ n.deskripsi }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Tagihan Anak Anda</h2>
+  {% if tagihan_rows.is_empty() %}
+  <p class="muted">Tidak ada tagihan.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Jenis</th><th>Periode</th><th>Nominal</th><th>Dibayar</th><th>Sisa</th><th>Status</th><th>Bayar Online</th></tr></thead>
+    <tbody>
+    {% for t in tagihan_rows %}
+      <tr>
+        <td>{{ t.jenis_nama }}</td><td class="nowrap">{{ t.periode }}</td>
+        <td class="nowrap">{{ t.nominal_label }}</td><td class="nowrap">{{ t.dibayar_label }}</td>
+        <td class="nowrap"><strong>{{ t.sisa_label }}</strong></td>
+        <td><span class="badge {{ t.status_class }}">{{ t.status }}</span></td>
+        <td>
+          {% if t.status != "Lunas" %}
+          <form method="post" action="/keuangan/tagihan/{{ t.id }}/bayar-gateway" class="inline-action">
+            <select name="metode"><option>QRIS</option><option>VA</option></select>
+            <button class="btn btn-small btn-primary" type="submit">Bayar</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Kenaikan Kelas{% endblock %}
+{% block heading %}Tahun Ajaran Baru &amp; Kenaikan Kelas{% endblock %}
+{% block content %}
+{% match pesan %}
+  {% when Some(p) %}
+  <div class="alert alert-info">{{ p }}</div>
+  {% when None %}
+{% endmatch %}
+
+<section class="card">
+  <h2>1. Buat Tahun Ajaran Baru</h2>
+  <p class="muted">Tahun ajaran aktif saat ini: <strong>{{ ta_aktif_nama }}</strong>. Rombel tingkat X dan XI akan disalin otomatis menjadi rombel tingkat berikutnya pada tahun ajaran baru (wali kelas dan ruang dipertahankan).</p>
+  <form method="post" action="/tahun-ajaran-baru/buat" class="form-grid">
+    <label>Nama Tahun Ajaran Baru * <input name="nama" required placeholder="mis. 2026/2027"></label>
+    <label>Tanggal Mulai <input type="date" name="tanggal_mulai"></label>
+    <label>Tanggal Selesai <input type="date" name="tanggal_selesai"></label>
+    <button class="btn btn-primary" type="submit">Buat &amp; Salin Rombel</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>2. Pratinjau &amp; Pengajuan Kenaikan</h2>
+  <form method="get" action="/tahun-ajaran-baru" class="filter-bar">
+    <label>Tahun Ajaran Tujuan
+      <select name="ta" onchange="this.form.submit()">
+        <option value="">-- Pilih tahun ajaran tujuan --</option>
+        {% for t in ta_options %}
+        <option value="{{ t.id }}" {% if t.id == ta_target_id %}selected{% endif %}>{{ t.label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </form>
+
+  {% if bisa_ajukan %}
+  <p class="muted">Periksa keputusan per siswa (Naik / Tinggal / Lulus). Kelas XII secara bawaan <strong>Lulus</strong>. Pengajuan ini harus disetujui Kepala Sekolah di Pusat Persetujuan sebelum berlaku.</p>
+  <form method="post" action="/tahun-ajaran-baru/ajukan">
+    <input type="hidden" name="ta_target_id" value="{{ ta_target_id }}">
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Nama</th><th>Rombel Saat Ini</th><th>Tingkat</th><th>Keputusan</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td><strong>{{ r.nama }}</strong></td>
+          <td>{{ r.rombel_nama }}</td>
+          <td>{{ r.tingkat_label }}</td>
+          <td>
+            <select name="status_{{ r.siswa_id }}">
+              <option value="Naik" {% if r.sel_naik %}selected{% endif %}>Naik Kelas</option>
+              <option value="Tinggal" {% if r.sel_tinggal %}selected{% endif %}>Tinggal Kelas</option>
+              <option value="Lulus" {% if r.sel_lulus %}selected{% endif %}>Lulus</option>
+            </select>
+          </td>
+        </tr>
+      {% endfor %}
+      {% if rows.is_empty() %}
+        <tr><td colspan="4" class="muted center">Tidak ada siswa aktif pada tahun ajaran aktif.</td></tr>
+      {% endif %}
+      </tbody>
+    </table></div>
+    <div class="actions">
+      <button type="submit" class="btn btn-warning" onclick="return confirm('Ajukan kenaikan kelas ini ke Kepala Sekolah?')">Ajukan ke Kepala Sekolah</button>
+      <a class="btn" href="/persetujuan">Lihat Pusat Persetujuan</a>
+    </div>
+  </form>
+  {% else %}
+  <p class="muted">Pilih tahun ajaran tujuan (nonaktif) pada daftar di atas untuk melihat pratinjau siswa. Buat tahun ajaran baru terlebih dahulu bila belum tersedia.</p>
+  {% endif %}
+</section>
+{% endblock %}

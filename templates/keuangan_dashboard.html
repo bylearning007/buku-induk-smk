@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Keuangan{% endblock %}
+{% block heading %}Keuangan Sekolah{% endblock %}
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-num">{{ total_tagihan }}</div>
+    <div class="stat-label">Total Tagihan</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ belum_lunas }}</div>
+    <div class="stat-label">Belum Lunas</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" style="font-size:24px">{{ tunggakan_label }}</div>
+    <div class="stat-label">Total Tunggakan</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" style="font-size:24px">{{ diterima_bulan_label }}</div>
+    <div class="stat-label">Diterima Bulan Ini</div>
+  </div>
+</div>
+
+<section class="card">
+  <h2>Menunggu Verifikasi Bendahara</h2>
+  {% if menunggu.is_empty() %}
+  <p class="muted">Tidak ada pembayaran menunggu verifikasi.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Tanggal</th><th>Siswa/Pendaftar</th><th>Jenis</th><th>Jumlah</th><th>Metode</th><th>Dicatat Oleh</th><th>Aksi</th></tr></thead>
+    <tbody>
+    {% for p in menunggu %}
+      <tr>
+        <td class="nowrap">{{ p.created_at }}</td>
+        <td>{{ p.siswa_nama }}</td>
+        <td>{{ p.jenis_nama }}</td>
+        <td><strong>{{ p.jumlah_label }}</strong></td>
+        <td>{{ p.metode }} ({{ p.kanal }})</td>
+        <td>{{ p.dicatat_oleh_nama }}</td>
+        <td class="nowrap">
+          {% if p.can_verify %}
+          <form method="post" action="/keuangan/pembayaran/{{ p.id }}/verifikasi"><button class="btn btn-small btn-primary" type="submit">Verifikasi</button></form>
+          <form method="post" action="/keuangan/pembayaran/{{ p.id }}/tolak" onsubmit="return confirm('Tolak pembayaran ini?')"><button class="btn btn-small btn-danger" type="submit">Tolak</button></form>
+          {% else %}
+          <span class="muted">menunggu verifier lain</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Penerimaan per Jenis Tagihan</h2>
+    {% if per_jenis.is_empty() %}
+    <p class="muted">Belum ada penerimaan terverifikasi.</p>
+    {% else %}
+    <table class="table">
+      <thead><tr><th>Jenis</th><th class="num">Transaksi</th></tr></thead>
+      <tbody>
+      {% for s in per_jenis %}
+        <tr><td>{{ s.label }}</td><td class="num">{{ s.jumlah }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </section>
+  <section class="card">
+    <h2>Akses Cepat</h2>
+    <div class="actions">
+      <a class="btn btn-primary" href="/keuangan/tagihan">Kelola Tagihan</a>
+      <a class="btn" href="/keuangan/pembayaran">Pembayaran &amp; Verifikasi</a>
+      <a class="btn" href="/keuangan/jenis">Jenis Tagihan</a>
+      <a class="btn" href="/export/keuangan.csv">Export CSV</a>
+    </div>
+    <p class="muted">Segregation of duties: pencatat pembayaran tidak dapat memverifikasi catatannya sendiri; refund hanya Kepala Sekolah.</p>
+  </section>
+</div>
+{% endblock %}

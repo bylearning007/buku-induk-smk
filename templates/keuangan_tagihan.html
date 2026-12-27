@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Tagihan{% endblock %}
+{% block heading %}Kelola Tagihan{% endblock %}
+{% block content %}
+<section class="card">
+  <form method="get" action="/keuangan/tagihan" class="filter-bar">
+    <label>Cari siswa/pendaftar
+      <input type="text" name="q" value="{{ q }}" placeholder="Nama...">
+    </label>
+    <label>Status
+      <select name="status">
+        <option value="">Semua</option>
+        <option value="Belum Lunas" {% if f_status == "Belum Lunas" %}selected{% endif %}>Belum Lunas</option>
+        <option value="Sebagian" {% if f_status == "Sebagian" %}selected{% endif %}>Sebagian</option>
+        <option value="Lunas" {% if f_status == "Lunas" %}selected{% endif %}>Lunas</option>
+      </select>
+    </label>
+    <div class="filter-actions">
+      <button class="btn btn-primary" type="submit">Tampilkan</button>
+      <a class="btn" href="/keuangan/tagihan">Reset</a>
+      <a class="btn" href="/export/keuangan.csv">Export CSV</a>
+    </div>
+  </form>
+</section>
+
+{% if can_manage %}
+<section class="card">
+  <h2>Terbitkan Tagihan</h2>
+  <details class="add-box" open>
+    <summary class="btn btn-primary">Tagihan Manual (Per Siswa)</summary>
+    <form method="post" action="/keuangan/tagihan/baru" class="form-grid">
+      <label>Siswa *
+        <select name="siswa_id" required><option value="">-- Pilih siswa --</option>
+        {% for s in siswa_options %}<option value="{{ s.id }}">{{ s.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Jenis Tagihan *
+        <select name="jenis_tagihan_id" required><option value="">-- Pilih jenis --</option>
+        {% for j in jenis_options %}<option value="{{ j.id }}">{{ j.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Periode * <input name="periode" required placeholder="mis. 2026-07"></label>
+      <label>Jatuh Tempo <input type="date" name="jatuh_tempo"></label>
+      <button class="btn btn-primary" type="submit">Terbitkan</button>
+    </form>
+  </details>
+  <details class="add-box">
+    <summary class="btn">Tagihan Massal (mis. SPP Bulanan)</summary>
+    <form method="post" action="/keuangan/tagihan/massal" class="form-grid" onsubmit="return confirm('Terbitkan tagihan massal untuk semua siswa aktif yang sesuai filter?')">
+      <label>Jenis Tagihan *
+        <select name="jenis_tagihan_id" required><option value="">-- Pilih jenis --</option>
+        {% for j in jenis_options %}<option value="{{ j.id }}">{{ j.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Periode * <input name="periode" required placeholder="mis. 2026-07"></label>
+      <label>Jatuh Tempo <input type="date" name="jatuh_tempo"></label>
+      <label>Jurusan (kosong = semua)
+        <select name="jurusan_id"><option value="">-- Semua --</option>
+        {% for j in jurusan_options %}<option value="{{ j.id }}">{{ j.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Tingkat (kosong = semua)
+        <select name="tingkat"><option value="">Semua</option><option value="10">X</option><option value="11">XI</option><option value="12">XII</option></select>
+      </label>
+      <button class="btn btn-warning" type="submit">Terbitkan Massal</button>
+    </form>
+    <p class="muted">Siswa yang sudah memiliki tagihan dengan jenis+periode yang sama dilewati otomatis.</p>
+  </details>
+</section>
+{% endif %}
+
+<section class="card">
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Siswa/Pendaftar</th><th>Jenis</th><th>Periode</th><th>Nominal</th><th>Dibayar</th><th>Sisa</th><th>Jatuh Tempo</th><th>Status</th>{% if can_manage %}<th>Aksi</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for t in rows %}
+      <tr>
+        <td>
+          {% if !t.siswa_nama.is_empty() %}
+          <a href="/siswa/{{ t.siswa_id }}"><strong>{{ t.siswa_nama }}</strong></a><br><span class="muted">{{ t.nomor_induk }}</span>
+          {% else %}
+          <strong>{{ t.pendaftar_nama }}</strong><br><span class="muted">Pendaftar PPDB</span>
+          {% endif %}
+        </td>
+        <td>{{ t.jenis_nama }}</td>
+        <td class="nowrap">{{ t.periode }}</td>
+        <td class="nowrap">{{ t.nominal_label }}</td>
+        <td class="nowrap">{{ t.dibayar_label }}</td>
+        <td class="nowrap"><strong>{{ t.sisa_label }}</strong></td>
+        <td class="nowrap">{{ t.jatuh_tempo }}</td>
+        <td><span class="badge {{ t.status_class }}">{{ t.status }}</span></td>
+        {% if can_manage %}
+        <td class="nowrap">
+          {% if t.sisa_label != "Rp0" %}
+          <details class="inline-details"><summary class="btn btn-small btn-primary">Bayar Manual</summary>
+            <form method="post" action="/keuangan/tagihan/{{ t.id }}/bayar" class="mini-form">
+              <label>Jumlah (Rp) <input name="jumlah" required placeholder="{{ t.sisa_label }}"></label>
+              <label>Metode
+                <select name="metode"><option>Tunai</option><option>Transfer</option><option>VA</option><option>QRIS</option></select>
+              </label>
+              <label>Nomor Bukti/Referensi <input name="bukti_nomor"></label>
+              <label>Nama Pembayar <input name="dibayar_oleh"></label>
+              <label>Keterangan <input name="keterangan"></label>
+              <button class="btn btn-small btn-primary" type="submit">Catat Pembayaran</button>
+            </form>
+          </details>
+          <form method="post" action="/keuangan/tagihan/{{ t.id }}/bayar-gateway" class="inline-action">
+            <select name="metode"><option>QRIS</option><option>VA</option></select>
+            <button class="btn btn-small" type="submit">Gateway</button>
+          </form>
+          {% endif %}
+        </td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+    {% if rows.is_empty() %}
+      <tr><td colspan="9" class="muted center">Tidak ada tagihan yang cocok.</td></tr>
+    {% endif %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

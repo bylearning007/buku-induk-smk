@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e3a3b">
+<title>PPDB - {{ sekolah.nama }}</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="login-body">
+  <div class="ppdb-wrap">
+    <div class="login-card ppdb-card">
+      <div class="login-brand">
+        <div class="brand-mark large">SP</div>
+        <div>
+          <h1>Penerimaan Peserta Didik Baru</h1>
+          <p>{{ sekolah.nama }}</p>
+        </div>
+      </div>
+      {% if ada_gelombang %}
+      <div class="alert alert-info"><strong>{{ nama_gelombang }}</strong><br>{{ info_gelombang }}</div>
+      {% else %}
+      <div class="alert alert-warning">Pendaftaran belum dibuka. Silakan kunjungi kembali pada masa pendaftaran.</div>
+      {% endif %}
+
+      <h2>Kuota Jurusan</h2>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>Kode</th><th>Jurusan</th><th>Kuota</th><th>Sisa</th></tr></thead>
+        <tbody>
+        {% for j in jurusan_rows %}
+          <tr><td>{{ j.kode }}</td><td>{{ j.nama }}</td><td>{{ j.kuota }}</td><td><strong>{{ j.sisa }}</strong></td></tr>
+        {% endfor %}
+        {% if jurusan_rows.is_empty() %}
+          <tr><td colspan="4" class="muted center">Data jurusan belum tersedia.</td></tr>
+        {% endif %}
+        </tbody>
+      </table></div>
+
+      <h2>Syarat Pendaftaran</h2>
+      <ul class="steps">
+        <li>Telah lulus SMP/MTs (memiliki ijazah/SKL).</li>
+        <li>Memiliki NISN yang valid.</li>
+        <li>Berkas: SKL/Ijazah, Kartu Keluarga, Akta Kelahiran, pas foto (PDF/JPG/PNG).</li>
+        <li>Mengisi formulir dengan data yang benar dan dapat dipertanggungjawabkan.</li>
+      </ul>
+
+      <div class="actions">
+        {% if ada_gelombang %}
+        <a class="btn btn-primary" href="/ppdb/daftar">Daftar Sekarang</a>
+        {% endif %}
+        <a class="btn" href="/login">Login Internal Sekolah</a>
+      </div>
+
+      <form method="get" action="/ppdb/cek" class="form-stack" style="margin-top:18px">
+        <h2>Cek Status Pendaftaran</h2>
+        <label>Nomor Pendaftaran <input name="no" required placeholder="mis. 2026-0001"></label>
+        <label>Token Akses <input name="token" required placeholder="token yang diterima saat mendaftar"></label>
+        <button class="btn" type="submit">Cek Status</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

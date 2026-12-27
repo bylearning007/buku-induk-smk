@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formulir PPDB - {{ sekolah.nama }}</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="login-body">
+  <div class="ppdb-wrap">
+    <div class="login-card ppdb-card">
+      <h1>Formulir Pendaftaran PPDB</h1>
+      <p class="muted">{{ sekolah.nama }}</p>
+      {% match error %}
+        {% when Some(e) %}
+        <div class="alert alert-error">{{ e }}</div>
+        {% when None %}
+      {% endmatch %}
+      <form method="post" action="/ppdb/daftar" enctype="multipart/form-data" class="form-stack">
+        <input type="hidden" name="gelombang_id" value="{{ gelombang_id }}">
+        <div class="form-grid">
+          <label>Nama Lengkap * <input name="nama" required></label>
+          <label>NISN <input name="nisn" maxlength="10" placeholder="10 digit"></label>
+          <label>NIK <input name="nik" maxlength="16"></label>
+          <label>Jalur Pendaftaran *
+            <select name="jalur"><option>Reguler</option><option>Prestasi</option><option>Afirmasi</option></select>
+          </label>
+          <label>Jurusan Pilihan *
+            <select name="jurusan_id" required><option value="">-- Pilih jurusan --</option>
+            {% for j in jurusan_options %}<option value="{{ j.id }}">{{ j.label }}</option>{% endfor %}
+            </select>
+          </label>
+          <label>Tempat Lahir <input name="tempat_lahir"></label>
+          <label>Tanggal Lahir <input type="date" name="tanggal_lahir"></label>
+          <label>Jenis Kelamin
+            <select name="jenis_kelamin"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select>
+          </label>
+          <label>Agama
+            <select name="agama"><option value="">-</option><option>Islam</option><option>Kristen</option><option>Katolik</option><option>Hindu</option><option>Buddha</option><option>Khonghucu</option></select>
+          </label>
+          <label>Telepon / HP <input name="telepon"></label>
+          <label>Email <input name="email" type="email"></label>
+          <label>Sekolah Asal <input name="asal_sekolah" placeholder="SMP/MTs asal"></label>
+          <label>Nama Ayah <input name="nama_ayah"></label>
+          <label>Nama Ibu <input name="nama_ibu"></label>
+          <label class="span-2">Alamat Rumah <textarea name="alamat" rows="2"></textarea></label>
+          <label class="span-2">Berkas Pendaftaran (PDF/JPG/PNG — SKL/Ijazah, KK, Akta, Foto; dapat banyak berkas)
+            <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" multiple>
+          </label>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" type="submit">Kirim Pendaftaran</button>
+          <a class="btn" href="/ppdb">Kembali</a>
+        </div>
+        <p class="muted">Setelah mengirim, Anda menerima nomor pendaftaran dan token akses untuk memantau status seleksi.</p>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

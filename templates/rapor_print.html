@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rapor - {{ siswa.nama }}</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="print-body">
+<div class="no-print print-toolbar">
+  <button class="btn btn-primary" onclick="window.print()">Cetak / Simpan sebagai PDF</button>
+  <a class="btn" href="/rapor">Kembali ke E-Rapor</a>
+</div>
+<section class="cetak-page">
+  <div class="kop">
+    <div class="kop-sekolah">{{ sekolah.nama }}</div>
+    <div class="kop-alamat">{{ sekolah.alamat }} &middot; NPSN: {{ sekolah.npsn }}</div>
+  </div>
+  <h2 class="cetak-judul">LAPORAN HASIL BELAJAR (RAPOR)</h2>
+  <div class="cetak-sub">Tahun Ajaran {{ ta_nama }} &middot; Semester {{ semester }}{% if !is_snapshot %} &middot; <b>DRAFT — BELUM DITERBITKAN</b>{% endif %}</div>
+
+  <h3>Identitas Siswa</h3>
+  <table class="table-cetak">
+    <tr><th>Nama</th><td>{{ siswa.nama }}</td></tr>
+    <tr><th>Nomor Induk / NISN</th><td>{{ siswa.nomor_induk }} / {{ siswa.nisn }}</td></tr>
+    <tr><th>Jurusan / Kelas</th><td>{{ siswa.jurusan_nama }} - {{ siswa.tingkat_label }} {{ siswa.rombel_nama }}</td></tr>
+    <tr><th>Tempat, Tanggal Lahir</th><td>{{ siswa.tempat_lahir }}, {{ siswa.tanggal_lahir }}</td></tr>
+  </table>
+
+  <h3>Nilai Mata Pelajaran</h3>
+  {% if nilai_rows.is_empty() %}
+  <p>Belum ada nilai pada semester ini.</p>
+  {% else %}
+  <table class="table-cetak">
+    <tr><th>Mata Pelajaran</th><th>Komponen</th><th>Nilai</th><th>Predikat</th><th>Guru Pengampu</th><th>Deskripsi</th></tr>
+    {% for n in nilai_rows %}
+    <tr><td>{{ n.mapel_nama }}</td><td>{{ n.komponen }}</td><td><strong>{{ n.nilai_label }}</strong></td><td>{{ n.predikat }}</td><td>{{ n.guru_nama }}</td><td>{{ n.deskripsi }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  <h3>Kehadiran</h3>
+  <table class="table-cetak">
+    <tr><th>Sakit</th><th>Izin</th><th>Alpa</th><th>Hadir</th></tr>
+    <tr><td>{{ sakit }}</td><td>{{ izin }}</td><td>{{ alpa }}</td><td>{{ hadir }}</td></tr>
+  </table>
+
+  {% match rekap %}
+    {% when Some(r) %}
+    <h3>Rekap Penerbitan</h3>
+    <table class="table-cetak">
+      <tr><th>Rata-rata Nilai</th><td><strong>{{ r.rata_label }}</strong></td></tr>
+      <tr><th>Predikat Sikap</th><td>{{ r.predikat_sikap }}</td></tr>
+      <tr><th>Catatan Wali Kelas</th><td>{{ r.catatan_wali }}</td></tr>
+    </table>
+    {% when None %}
+    <h3>Catatan Wali Kelas</h3>
+    <p>{{ catatan_wali_latest }}</p>
+  {% endmatch %}
+
+  <div class="ttd">
+    <div>
+      <p>Wali Kelas</p>
+      <div class="ttd-space"></div>
+      <p>( ........................ )</p>
+    </div>
+    <div>
+      <p>Kepala Sekolah</p>
+      <div class="ttd-space"></div>
+      <p><strong>{{ sekolah.kepala_nama }}</strong><br>NIP. {{ sekolah.kepala_nip }}</p>
+    </div>
+  </div>
+  <div class="cetak-footer">Dicetak dari Sistem Buku Induk SMK pada {{ tanggal_cetak }}{% if is_snapshot %} berdasarkan rekap final semester{% else %} (draft — nilai dapat berubah sebelum diterbitkan){% endif %}.</div>
+</section>
+</body>
+</html>

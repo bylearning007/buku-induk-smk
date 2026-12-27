@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Jadwal Pelajaran{% endblock %}
+{% block heading %}Jadwal Pelajaran{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="card-head">
+    <div>
+      <p class="muted" style="margin:0">Tahun ajaran aktif: <strong>{{ ta_nama }}</strong> &middot; Semester: <strong>{{ semester }}</strong></p>
+    </div>
+    <button class="btn" onclick="window.print()">Cetak Jadwal</button>
+  </div>
+  <form method="get" action="/jadwal" class="filter-bar">
+    <label>Rombel
+      <select name="rombel_id"><option value="">Semua</option>
+      {% for r in rombel_options %}<option value="{{ r.id }}">{{ r.label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Guru
+      <select name="guru_id"><option value="">Semua</option>
+      {% for g in guru_options %}<option value="{{ g.id }}">{{ g.label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Semester
+      <select name="semester"><option {% if semester == "Ganjil" %}selected{% endif %}>Ganjil</option><option {% if semester == "Genap" %}selected{% endif %}>Genap</option></select>
+    </label>
+    <div class="filter-actions"><button class="btn btn-primary" type="submit">Tampilkan</button></div>
+  </form>
+</section>
+
+<section class="card">
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Hari</th><th>JP</th><th>Mata Pelajaran</th><th>Rombel</th><th>Guru Pengampu</th><th>Ruang</th>{% if can_manage %}<th>Aksi</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for j in rows %}
+      <tr>
+        <td class="nowrap">{{ j.hari_label }}</td>
+        <td class="nowrap">{{ j.jp_label }}</td>
+        <td>{{ j.mapel_nama }}</td>
+        <td>{{ j.rombel_nama }}</td>
+        <td>{{ j.guru_nama }}</td>
+        <td>{{ j.ruang }}</td>
+        {% if can_manage %}
+        <td class="nowrap">
+          <details class="inline-details"><summary class="btn btn-small">Pengganti</summary>
+            <form method="post" action="/jadwal/{{ j.id }}/pengganti" class="mini-form">
+              <label>Tanggal <input type="date" name="tanggal"></label>
+              <label>Guru Pengganti
+                <select name="guru_pengganti_id" required><option value="">-- Pilih --</option>
+                {% for g in guru_options %}<option value="{{ g.id }}">{{ g.label }}</option>{% endfor %}
+                </select>
+              </label>
+              <label>Keterangan <input name="keterangan"></label>
+              <button class="btn btn-small btn-primary" type="submit">Catat Pengganti</button>
+            </form>
+          </details>
+          <form method="post" action="/jadwal/{{ j.id }}/hapus" onsubmit="return confirm('Hapus jadwal ini?')"><button class="btn btn-small btn-danger" type="submit">Hapus</button></form>
+        </td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+    {% if rows.is_empty() %}
+      <tr><td colspan="7" class="muted center">Belum ada jadwal pada semester ini. Buat jadwal melalui formulir di bawah.</td></tr>
+    {% endif %}
+    </tbody>
+  </table></div>
+
+  {% if can_manage %}
+  <details class="add-box"><summary class="btn btn-primary">+ Tambah Jadwal</summary>
+    <form method="post" action="/jadwal" class="form-grid">
+      <label>Semester
+        <select name="semester"><option>Ganjil</option><option>Genap</option></select>
+      </label>
+      <label>Rombel *
+        <select name="rombel_id" required><option value="">-- Pilih --</option>
+        {% for r in rombel_options %}<option value="{{ r.id }}">{{ r.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Hari *
+        <select name="hari"><option value="1">Senin</option><option value="2">Selasa</option><option value="3">Rabu</option><option value="4">Kamis</option><option value="5">Jumat</option><option value="6">Sabtu</option></select>
+      </label>
+      <label>Mata Pelajaran *
+        <select name="mapel_id" required><option value="">-- Pilih --</option>
+        {% for m in mapel_options %}<option value="{{ m.id }}">{{ m.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Guru Pengampu *
+        <select name="guru_id" required><option value="">-- Pilih --</option>
+        {% for g in guru_options %}<option value="{{ g.id }}">{{ g.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>JP Mulai * <input type="number" name="jp_mulai" min="1" max="12" required></label>
+      <label>JP Selesai * <input type="number" name="jp_selesai" min="1" max="12" required></label>
+      <label>Ruang / Lab <input name="ruang" placeholder="mis. Lab RPL 1"></label>
+      <label>Keterangan <input name="keterangan"></label>
+      <button class="btn btn-primary" type="submit">Simpan Jadwal</button>
+    </form>
+    <p class="muted">Sistem menolak jadwal yang bertabrakan untuk guru, rombel, atau ruang yang sama pada hari &amp; rentang JP yang sama.</p>
+  </details>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Riwayat Guru Pengganti</h2>
+  {% if logs.is_empty() %}
+  <p class="muted">Belum ada catatan guru pengganti.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Tanggal</th><th>Mata Pelajaran</th><th>Rombel</th><th>Guru Asli</th><th>Pengganti</th><th>Keterangan</th></tr></thead>
+    <tbody>
+    {% for l in logs %}
+      <tr><td class="nowrap">{{ l.tanggal }}</td><td>{{ l.mapel_nama }}</td><td>{{ l.rombel_nama }}</td><td>{{ l.guru_asli }}</td><td><strong>{{ l.guru_pengganti }}</strong></td><td>{{ l.keterangan }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</section>
+{% endblock %}

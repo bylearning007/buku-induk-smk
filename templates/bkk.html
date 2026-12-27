@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}BKK{% endblock %}
+{% block heading %}Bursa Kerja Khusus (BKK){% endblock %}
+{% block content %}
+<section class="card">
+  <h2>Lowongan Kerja</h2>
+  {% if lowongan.is_empty() %}
+  <p class="muted">Belum ada lowongan.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Judul</th><th>Perusahaan</th><th>Deskripsi</th><th>Kontak</th><th>Batas Lamar</th>{% if can_manage %}<th>Aksi</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for l in lowongan %}
+      <tr><td><strong>{{ l.judul }}</strong></td><td>{{ l.perusahaan }}</td><td>{{ l.deskripsi }}</td><td>{{ l.kontak }}</td><td class="nowrap">{{ l.batas_akhir }}</td>
+      {% if can_manage %}<td><form method="post" action="/bkk/lowongan/{{ l.id }}/status"><button class="btn btn-small" type="submit">Aktif/Nonaktif</button></form></td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  {% if can_manage %}
+  <details class="add-box"><summary class="btn btn-primary">+ Tambah Lowongan</summary>
+    <form method="post" action="/bkk/lowongan" class="form-grid">
+      <label>Judul Lowongan * <input name="judul" required></label>
+      <label>Perusahaan <input name="perusahaan"></label>
+      <label>Kontak <input name="kontak"></label>
+      <label>Batas Akhir Lamaran <input type="date" name="batas_akhir"></label>
+      <label class="span-2">Deskripsi / Persyaratan <textarea name="deskripsi" rows="3"></textarea></label>
+      <button class="btn btn-primary" type="submit">Simpan Lowongan</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Pelamar</h2>
+  {% if pelamar.is_empty() %}
+  <p class="muted">Belum ada lamaran masuk.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Tanggal</th><th>Pelamar</th><th>No. Induk</th><th>Lowongan</th><th>Catatan</th></tr></thead>
+    <tbody>
+    {% for p in pelamar %}
+      <tr><td class="nowrap">{{ p.tanggal }}</td><td>{{ p.siswa_nama }}</td><td class="nowrap">{{ p.nomor_induk }}</td><td>{{ p.lowongan_judul }}</td><td>{{ p.catatan }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</section>
+{% endblock %}

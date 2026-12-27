@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Profil Guru{% endblock %}
+{% block heading %}Profil Guru &amp; Riwayat Pengampu{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>{{ guru.nama }}</h2>
+  <dl class="dl-grid">
+    <dt>NIP / NUPTK</dt><dd>{{ guru.nip }} / {{ guru.nuptk }}</dd>
+    <dt>Status Kepegawaian</dt><dd>{{ guru.status_kepegawaian }}</dd>
+    <dt>Jabatan</dt><dd>{{ guru.jabatan }}</dd>
+    <dt>Bidang Keahlian</dt><dd>{{ guru.bidang_keahlian }}</dd>
+    <dt>Sertifikat Pendidik</dt><dd>{{ guru.sertifikat_no }} (mapel: {{ guru.sertifikat_mapel }})</dd>
+    <dt>Kontak</dt><dd>{{ guru.telepon }} / {{ guru.email }}</dd>
+    <dt>Alamat</dt><dd>{{ guru.alamat }}</dd>
+    <dt>Status Data</dt><dd>{% if guru.aktif %}Aktif{% else %}Tidak Aktif{% endif %}</dd>
+  </dl>
+  <div class="actions">
+    <a class="btn" href="/guru">Kembali ke Daftar Guru</a>
+    <a class="btn" href="/guru/sk" target="_blank">Cetak SK Pembagian Tugas</a>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Beban Mengajar per Semester</h2>
+  {% if beban.is_empty() %}
+  <p class="muted">Belum ada penugasan mengajar.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Periode</th><th>Total JP/Minggu</th><th>Jumlah Rombel</th><th>Keterangan</th></tr></thead>
+    <tbody>
+    {% for b in beban %}
+      <tr><td>{{ b.label }}</td><td><strong>{{ b.jp }} JP</strong></td><td>{{ b.jumlah_rombel }}</td>
+      <td>{% if b.melebihi_batas %}<span class="badge badge-amber">Melebihi 40 JP — periksa kembali</span>{% else %}<span class="muted">Normal</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Riwayat Penugasan Mengajar</h2>
+  {% if penugasan.is_empty() %}
+  <p class="muted">Belum ada penugasan. Tambahkan penugasan per tahun ajaran/semester (guru × mapel × rombel).</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Tahun Ajaran</th><th>Semester</th><th>Mata Pelajaran</th><th>Rombel</th><th>JP/Minggu</th><th>Nomor SK</th>{% if can_manage %}<th>Aksi</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for p in penugasan %}
+      <tr><td class="nowrap">{{ p.ta_nama }}</td><td>{{ p.semester }}</td><td>{{ p.mapel_nama }}</td><td>{{ p.rombel_nama }}</td><td>{{ p.jp }}</td><td class="nowrap">{{ p.sk_nomor }}</td>
+      {% if can_manage %}<td><form method="post" action="/penugasan/{{ p.id }}/hapus" onsubmit="return confirm('Hapus penugasan ini?')"><button class="btn btn-small btn-danger" type="submit">Hapus</button></form></td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  {% if can_manage %}
+  <details class="add-box"><summary class="btn btn-primary">+ Tambah Penugasan Mengajar</summary>
+    <form method="post" action="/guru/{{ guru.id }}/penugasan" class="form-grid">
+      <label>Tahun Ajaran *
+        <select name="tahun_ajaran_id" required><option value="">-- Pilih --</option>
+        {% for t in ta_options %}<option value="{{ t.id }}">{{ t.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Semester
+        <select name="semester"><option>Ganjil</option><option>Genap</option></select>
+      </label>
+      <label>Mata Pelajaran *
+        <select name="mapel_id" required><option value="">-- Pilih --</option>
+        {% for m in mapel_options %}<option value="{{ m.id }}">{{ m.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Rombel *
+        <select name="rombel_id" required><option value="">-- Pilih --</option>
+        {% for r in rombel_options %}<option value="{{ r.id }}">{{ r.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>JP per Minggu <input type="number" name="jp_per_minggu" value="0" min="0"></label>
+      <label>Nomor SK <input name="sk_nomor"></label>
+      <label class="span-2">Keterangan <input name="keterangan"></label>
+      <button class="btn btn-primary" type="submit">Simpan Penugasan</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Riwayat Peran Lainnya</h2>
+  {% if peran.is_empty() %}
+  <p class="muted">Belum ada peran (wali kelas, guru PA, pembimbing PKL, penguji UKK, kaprog).</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Peran</th><th>Tahun Ajaran</th><th>Semester</th><th>Rombel</th><th>Keterangan</th></tr></thead>
+    <tbody>
+    {% for p in peran %}
+      <tr><td>{{ p.peran }}</td><td>{{ p.ta_nama }}</td><td>{{ p.semester }}</td><td>{{ p.rombel_nama }}</td><td>{{ p.keterangan }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  {% if can_manage %}
+  <details class="add-box"><summary class="btn btn-primary">+ Tambah Peran</summary>
+    <form method="post" action="/guru/{{ guru.id }}/peran" class="form-grid">
+      <label>Peran *
+        <select name="peran"><option>Wali Kelas</option><option>Guru PA</option><option>Pembimbing PKL</option><option>Penguji UKK</option><option>Kaprog Keahlian</option><option>Wakasek</option><option>Lainnya</option></select>
+      </label>
+      <label>Tahun Ajaran
+        <select name="tahun_ajaran_id"><option value="">-- Pilih --</option>
+        {% for t in ta_options %}<option value="{{ t.id }}">{{ t.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Semester <select name="semester"><option value="">-</option><option>Ganjil</option><option>Genap</option></select></label>
+      <label>Rombel (bila relevan)
+        <select name="rombel_id"><option value="">-- Tidak ada --</option>
+        {% for r in rombel_options %}<option value="{{ r.id }}">{{ r.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="span-2">Keterangan <input name="keterangan"></label>
+      <button class="btn btn-primary" type="submit">Simpan Peran</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Jadwal Mengajar Semester Berjalan</h2>
+  {% if jadwal_saya.is_empty() %}
+  <p class="muted">Belum ada jadwal pada semester berjalan.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Hari</th><th>JP</th><th>Mata Pelajaran</th><th>Rombel</th><th>Ruang</th></tr></thead>
+    <tbody>
+    {% for j in jadwal_saya %}
+      <tr><td>{{ j.hari_label }}</td><td class="nowrap">{{ j.jp_label }}</td><td>{{ j.mapel_nama }}</td><td>{{ j.rombel_nama }}</td><td>{{ j.ruang }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</section>
+{% endblock %}

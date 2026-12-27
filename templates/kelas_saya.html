@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Kelas Saya{% endblock %}
+{% block heading %}Kelas Saya{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>{{ tingkat_label }} - {{ rombel_nama }}</h2>
+  <dl class="dl-grid">
+    <dt>Tahun Ajaran</dt><dd>{{ ta_nama }}</dd>
+    <dt>Jumlah Siswa</dt><dd>{{ siswa.len() }} siswa</dd>
+  </dl>
+  <p class="muted">Anda hanya dapat melihat dan mencatat perkembangan siswa pada rombel ini. Perubahan biodata resmi tetap melalui Tata Usaha.</p>
+</section>
+<section class="card">
+  <h2>Daftar Siswa Kelas</h2>
+  {% if siswa.is_empty() %}
+  <p class="muted">Belum ada siswa pada rombel ini.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>No. Induk</th><th>NISN</th><th>Nama</th><th>Status</th><th>Aksi</th></tr></thead>
+    <tbody>
+    {% for s in siswa %}
+      <tr>
+        <td class="nowrap">{{ s.nomor_induk }}</td>
+        <td class="nowrap">{{ s.nisn }}</td>
+        <td><a href="/siswa/{{ s.id }}"><strong>{{ s.nama }}</strong></a></td>
+        <td><span class="badge {{ s.status_class }}">{{ s.status }}</span></td>
+        <td class="nowrap"><a class="btn btn-small" href="/siswa/{{ s.id }}">Buka Buku Induk</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SK Pembagian Tugas Mengajar</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="print-body">
+<div class="no-print print-toolbar">
+  <button class="btn btn-primary" onclick="window.print()">Cetak / Simpan sebagai PDF</button>
+  <a class="btn" href="/guru">Kembali</a>
+</div>
+<section class="cetak-page">
+  <div class="kop">
+    <div class="kop-sekolah">{{ sekolah.nama }}</div>
+    <div class="kop-alamat">{{ sekolah.alamat }} &middot; NPSN: {{ sekolah.npsn }}</div>
+  </div>
+  <h2 class="cetak-judul">SURAT KEPUTUSAN PEMBAGIAN TUGAS MENGAJAR</h2>
+  <div class="cetak-sub">Tahun Ajaran {{ ta_nama }} &middot; Semester {{ semester }}</div>
+  {% if groups.is_empty() %}
+  <p>Belum ada penugasan mengajar pada periode ini.</p>
+  {% else %}
+  {% for g in groups %}
+  <h3>{{ g.guru_nama }}</h3>
+  <table class="table-cetak">
+    <tr><th>Mata Pelajaran</th><th>Rombel</th><th>JP/Minggu</th><th>Nomor SK</th></tr>
+    {% for p in g.items %}
+    <tr><td>{{ p.mapel_nama }}</td><td>{{ p.rombel_nama }}</td><td>{{ p.jp }}</td><td>{{ p.sk_nomor }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endfor %}
+  {% endif %}
+  <div class="ttd">
+    <div></div>
+    <div>
+      <p>Kepala Sekolah</p>
+      <div class="ttd-space"></div>
+      <p><strong>{{ sekolah.kepala_nama }}</strong><br>NIP. {{ sekolah.kepala_nip }}</p>
+    </div>
+  </div>
+  <div class="cetak-footer">Dicetak dari Sistem Buku Induk SMK pada {{ tanggal_cetak }}.</div>
+</section>
+</body>
+</html>

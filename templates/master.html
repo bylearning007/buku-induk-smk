@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Master Data{% endblock %}
+{% block heading %}Master Data{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>Tahun Ajaran</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Nama</th><th>Periode</th><th>Status</th><th>Aksi</th></tr></thead>
+    <tbody>
+    {% for t in tahun_list %}
+      <tr>
+        <td><strong>{{ t.nama }}</strong></td>
+        <td class="nowrap">{{ t.tanggal_mulai }} s.d. {{ t.tanggal_selesai }}</td>
+        <td>{% if t.aktif %}<span class="badge badge-green">Aktif</span>{% else %}<span class="badge badge-gray">Tidak Aktif</span>{% endif %}</td>
+        <td>
+          {% if !t.aktif %}
+          <form method="post" action="/master/tahun-ajaran/{{ t.id }}/aktifkan"><button class="btn btn-small" type="submit">Aktifkan</button></form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    {% if tahun_list.is_empty() %}
+      <tr><td colspan="4" class="muted center">Belum ada tahun ajaran.</td></tr>
+    {% endif %}
+    </tbody>
+  </table></div>
+  <details class="add-box"><summary class="btn btn-primary">+ Tambah Tahun Ajaran</summary>
+    <form method="post" action="/master/tahun-ajaran" class="form-grid">
+      <label>Nama (mis. 2026/2027) * <input name="nama" required placeholder="2026/2027"></label>
+      <label>Tanggal Mulai <input type="date" name="tanggal_mulai"></label>
+      <label>Tanggal Selesai <input type="date" name="tanggal_selesai"></label>
+      <button class="btn btn-primary" type="submit">Simpan</button>
+    </form>
+  </details>
+</section>
+
+<section class="card">
+  <h2>Jurusan / Kompetensi Keahlian</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Kode</th><th>Nama Jurusan</th><th>Kaprog</th></tr></thead>
+    <tbody>
+    {% for j in jurusan_list %}
+      <tr><td><strong>{{ j.kode }}</strong></td><td>{{ j.nama }}</td><td>{{ j.kaprog_nama }}</td></tr>
+    {% endfor %}
+    {% if jurusan_list.is_empty() %}
+      <tr><td colspan="3" class="muted center">Belum ada jurusan.</td></tr>
+    {% endif %}
+    </tbody>
+  </table></div>
+  <details class="add-box"><summary class="btn btn-primary">+ Tambah Jurusan</summary>
+    <form method="post" action="/master/jurusan" class="form-grid">
+      <label>Kode * <input name="kode" required placeholder="mis. PPLG"></label>
+      <label>Nama Jurusan * <input name="nama" required></label>
+      <label>Nama Kaprog <input name="kaprog_nama"></label>
+      <button class="btn btn-primary" type="submit">Simpan</button>
+    </form>
+  </details>
+</section>
+
+<section class="card">
+  <h2>Rombongan Belajar (Rombel)</h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Tahun Ajaran</th><th>Tingkat</th><th>Rombel</th><th>Jurusan</th><th>Wali Kelas</th><th>Ruang</th></tr></thead>
+    <tbody>
+    {% for r in rombel_list %}
+      <tr><td class="nowrap">{{ r.ta_nama }}</td><td>{{ r.tingkat_label }}</td><td><strong>{{ r.nama }}</strong></td><td>{{ r.jurusan_nama }}</td><td>{{ r.wali_nama }}</td><td>{{ r.ruang }}</td></tr>
+    {% endfor %}
+    {% if rombel_list.is_empty() %}
+      <tr><td colspan="6" class="muted center">Belum ada rombel. Tambahkan tahun ajaran dan jurusan terlebih dahulu.</td></tr>
+    {% endif %}
+    </tbody>
+  </table></div>
+  <details class="add-box"><summary class="btn btn-primary">+ Tambah Rombel</summary>
+    <form method="post" action="/master/rombel" class="form-grid">
+      <label>Tahun Ajaran *
+        <select name="tahun_ajaran_id" required>
+          <option value="">-- Pilih --</option>
+          {% for t in ta_options %}<option value="{{ t.id }}">{{ t.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Jurusan *
+        <select name="jurusan_id" required>
+          <option value="">-- Pilih --</option>
+          {% for j in jur_options %}<option value="{{ j.id }}">{{ j.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Nama Rombel * <input name="nama" required placeholder="mis. X PPLG 2"></label>
+      <label>Tingkat *
+        <select name="tingkat"><option value="10">X</option><option value="11">XI</option><option value="12">XII</option></select>
+      </label>
+      <label>Wali Kelas (nama) <input name="wali_nama"></label>
+      <label>Ruang <input name="ruang" placeholder="mis. Lab RPL 1"></label>
+      <button class="btn btn-primary" type="submit">Simpan</button>
+    </form>
+  </details>
+  <p class="muted">Penetapan akun wali kelas ke rombel dilakukan pada menu Pengguna (akun berperan Wali Kelas).</p>
+</section>
+{% endblock %}

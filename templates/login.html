@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masuk - Buku Induk SMK</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="login-body">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-mark large">BI</div>
+      <div>
+        <h1>Buku Induk Siswa</h1>
+        <p>{{ sekolah_nama }}</p>
+      </div>
+    </div>
+    {% match error %}
+      {% when Some(e) %}
+      <div class="alert alert-error">{{ e }}</div>
+      {% when None %}
+    {% endmatch %}
+    <form method="post" action="/login" class="form-stack">
+      <label>Username
+        <input type="text" name="username" required autocomplete="username" placeholder="mis. admin">
+      </label>
+      <label>Password
+        <input type="password" name="password" required autocomplete="current-password" placeholder="********">
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">Masuk ke Sistem</button>
+    </form>
+    <p class="login-hint">Akun awal (ganti setelah login):<br>
+      TU <b>admin / admin123</b> - Kepala Sekolah <b>kepsek / kepsek123</b><br>
+      Wakasis <b>wakasis / wakasis123</b> - Wali Kelas <b>wali / wali123</b><br>
+      Guru BK <b>bk / bk123</b> - Operator <b>operator / operator123</b></p>
+  </div>
+</body>
+</html>

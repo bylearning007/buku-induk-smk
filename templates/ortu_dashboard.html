@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Portal Orang Tua{% endblock %}
+{% block heading %}Portal Orang Tua / Wali Murid{% endblock %}
+{% block content %}
+{% if anak.is_empty() %}
+<div class="alert alert-warning">Akun Anda belum tertaut ke data siswa. Hubungi Tata Usaha untuk menautkan anak Anda ke akun ini.</div>
+{% endif %}
+<div class="stats-grid">
+{% for a in anak %}
+  <div class="stat-card" style="text-align:left">
+    <div class="muted">{{ a.tingkat_label }} - {{ a.rombel_nama }}</div>
+    <div style="font-size:19px;font-weight:800;margin:4px 0">
+      <a href="/orangtua-saya/{{ a.siswa_id }}">{{ a.nama }}</a>
+    </div>
+    <div class="muted">No. Induk {{ a.nomor_induk }} &middot; {{ a.status }}</div>
+    <div style="margin-top:10px">
+      Rata-rata: <strong>{{ a.rata_label }}</strong><br>
+      Kehadiran: Hadir {{ a.hadir }}, Izin {{ a.izin }}, Sakit {{ a.sakit }}, Alpa {{ a.alpa }}
+    </div>
+    {% if a.ada_tunggakan %}
+    <div style="margin-top:8px"><span class="badge badge-amber">Ada tunggakan pembayaran</span></div>
+    {% endif %}
+    <div class="actions"><a class="btn btn-primary" href="/orangtua-saya/{{ a.siswa_id }}">Lihat Perkembangan</a></div>
+  </div>
+{% endfor %}
+</div>
+{% endblock %}

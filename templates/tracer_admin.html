@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Tracer Study{% endblock %}
+{% block heading %}Tracer Study Alumni{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="card-head">
+    <h2>Data Tracer Masuk</h2>
+    <a class="btn" href="/export/tracer.csv">Export CSV</a>
+  </div>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Tanggal</th><th>Alumni</th><th>No. Induk</th><th>Status Terakhir</th><th>Institusi</th><th>Penghasilan</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr><td class="nowrap">{{ r.tanggal }}</td><td><strong>{{ r.nama_siswa }}</strong></td><td class="nowrap">{{ r.nomor_induk }}</td><td>{{ r.status_terakhir }}</td><td>{{ r.institusi }}</td><td>{{ r.penghasilan }}</td></tr>
+    {% endfor %}
+    {% if rows.is_empty() %}
+      <tr><td colspan="6" class="muted center">Belum ada alumni mengisi tracer study. Bagikan akses portal alumni kepada lulusan.</td></tr>
+    {% endif %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

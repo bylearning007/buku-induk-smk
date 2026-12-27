@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buku Induk - {{ sekolah.nama }}</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="print-body">
+<div class="no-print print-toolbar">
+  <button class="btn btn-primary" onclick="window.print()">Cetak / Simpan sebagai PDF</button>
+  <a class="btn" href="/siswa">Kembali ke Daftar</a>
+</div>
+{% for b in bundles %}
+<section class="cetak-page">
+  <div class="kop">
+    <div class="kop-text">
+      <div class="kop-sekolah">{{ sekolah.nama }}</div>
+      <div class="kop-alamat">{{ sekolah.alamat }} &middot; NPSN: {{ sekolah.npsn }}</div>
+    </div>
+  </div>
+  <h2 class="cetak-judul">BUKU INDUK SISWA</h2>
+  <div class="cetak-sub">Nomor Induk: <b>{{ b.siswa.nomor_induk }}</b> &middot; NISN: <b>{{ b.siswa.nisn }}</b> &middot; NIS: <b>{{ b.siswa.nis }}</b></div>
+
+  <h3>I. Keterangan Siswa</h3>
+  <table class="table-cetak">
+    <tr><th>Nama Lengkap</th><td>{{ b.siswa.nama }}</td></tr>
+    <tr><th>Tempat, Tanggal Lahir</th><td>{{ b.siswa.tempat_lahir }}, {{ b.siswa.tanggal_lahir }}</td></tr>
+    <tr><th>Jenis Kelamin / Agama</th><td>{{ b.siswa.jenis_kelamin }} / {{ b.siswa.agama }}</td></tr>
+    <tr><th>Alamat</th><td>{{ b.siswa.alamat }}</td></tr>
+    <tr><th>Telepon / Email</th><td>{{ b.siswa.telepon }} / {{ b.siswa.email }}</td></tr>
+    <tr><th>Keterangan Fisik</th><td>Gol. darah: {{ b.siswa.gol_darah }}; Tinggi: {{ b.siswa.tinggi_badan }} cm; Berat: {{ b.siswa.berat_badan }} kg; Bahasa: {{ b.siswa.bahasa_rumah }}</td></tr>
+    <tr><th>Anak Ke- / Jumlah Saudara</th><td>{{ b.siswa.anak_ke }} / {{ b.siswa.jumlah_saudara }}</td></tr>
+    <tr><th>Keterangan Kesehatan</th><td>{{ b.siswa.keterangan_kesehatan }}</td></tr>
+    <tr><th>Masuk Sekolah</th><td>Status awal {{ b.siswa.status_awal }}, tanggal {{ b.siswa.tanggal_masuk }}, jurusan {{ b.siswa.jurusan_nama }}, kelas {{ b.siswa.tingkat_label }} {{ b.siswa.rombel_nama }} (status saat ini: {{ b.siswa.status }})</td></tr>
+  </table>
+
+  <h3>II. Keterangan Orang Tua / Wali</h3>
+  {% if b.orang_tua.is_empty() %}
+  <p>-</p>
+  {% else %}
+  <table class="table-cetak">
+    <tr><th>Hubungan</th><th>Nama</th><th>NIK</th><th>Pendidikan</th><th>Pekerjaan</th><th>Penghasilan</th><th>Agama</th><th>Alamat</th><th>Telepon</th></tr>
+    {% for o in b.orang_tua %}
+    <tr><td>{{ o.hubungan }}</td><td>{{ o.nama }}</td><td>{{ o.nik_display }}</td><td>{{ o.pendidikan }}</td><td>{{ o.pekerjaan }}</td><td>{{ o.penghasilan }}</td><td>{{ o.agama }}</td><td>{{ o.alamat }}</td><td>{{ o.telepon }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  <h3>III. Pendidikan Sebelumnya</h3>
+  {% if b.pendidikan.is_empty() %}
+  <p>-</p>
+  {% else %}
+  <table class="table-cetak">
+    <tr><th>Jenjang</th><th>Nama Sekolah</th><th>Alamat</th><th>Tahun Lulus</th><th>No. Ijazah</th></tr>
+    {% for p in b.pendidikan %}
+    <tr><td>{{ p.jenjang }}</td><td>{{ p.nama_sekolah }}</td><td>{{ p.alamat }}</td><td>{{ p.tahun_lulus_label }}</td><td>{{ p.nomor_ijazah }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  <h3>IV. Riwayat Kelas</h3>
+  {% if b.riwayat.is_empty() %}
+  <p>-</p>
+  {% else %}
+  <table class="table-cetak">
+    <tr><th>Tahun Ajaran</th><th>Rombel</th><th>Jurusan</th><th>Wali Kelas</th><th>Status</th><th>Berlaku</th></tr>
+    {% for h in b.riwayat %}
+    <tr><td>{{ h.tahun_ajaran_nama }}</td><td>{{ h.rombel_nama }}</td><td>{{ h.jurusan_nama }}</td><td>{{ h.wali_nama }}</td><td>{{ h.status }}</td><td>{{ h.berlaku_dari }} s.d. {{ h.berlaku_sampai }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  <h3>V. Prestasi</h3>
+  {% if b.prestasi.is_empty() %}
+  <p>-</p>
+  {% else %}
+  <table class="table-cetak">
+    <tr><th>Tanggal</th><th>Prestasi</th><th>Tingkat</th><th>Penyelenggara</th></tr>
+    {% for p in b.prestasi %}
+    <tr><td>{{ p.tanggal }}</td><td>{{ p.nama }}</td><td>{{ p.tingkat }}</td><td>{{ p.penyelenggara }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  <h3>VI. Pelanggaran / Kedisiplinan</h3>
+  {% if b.pelanggaran.is_empty() %}
+  <p>-</p>
+  {% else %}
+  <table class="table-cetak">
+    <tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th>Sanksi</th><th>Poin</th></tr>
+    {% for p in b.pelanggaran %}
+    <tr><td>{{ p.tanggal }}</td><td>{{ p.jenis }}</td><td>{{ p.keterangan }}</td><td>{{ p.sanksi }}</td><td>{{ p.poin }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  <h3>VII. Praktik Kerja Lapangan (PKL)</h3>
+  {% if b.pkl.is_empty() %}
+  <p>-</p>
+  {% else %}
+  <table class="table-cetak">
+    <tr><th>Industri</th><th>Periode</th><th>Guru Pembimbing</th><th>Nilai</th></tr>
+    {% for p in b.pkl %}
+    <tr><td>{{ p.industri }}</td><td>{{ p.mulai }} s.d. {{ p.selesai }}</td><td>{{ p.guru_pembimbing }}</td><td>{{ p.nilai }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  <h3>VIII. UKK &amp; Sertifikasi</h3>
+  {% if b.ukk.is_empty() %}
+  <p>-</p>
+  {% else %}
+  <table class="table-cetak">
+    <tr><th>Tanggal</th><th>Skema</th><th>LSP</th><th>Hasil</th><th>No. Sertifikat</th></tr>
+    {% for u in b.ukk %}
+    <tr><td>{{ u.tanggal }}</td><td>{{ u.skema }}</td><td>{{ u.lsp }}</td><td>{{ u.hasil }}</td><td>{{ u.nomor_sertifikat }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  <h3>IX. Mutasi</h3>
+  {% if b.mutasi.is_empty() %}
+  <p>-</p>
+  {% else %}
+  <table class="table-cetak">
+    <tr><th>Jenis</th><th>Tanggal</th><th>Sekolah Asal/Tujuan</th><th>Alasan</th><th>No. Surat</th></tr>
+    {% for m in b.mutasi %}
+    <tr><td>{{ m.jenis }}</td><td>{{ m.tanggal }}</td><td>{{ m.sekolah_lawan }}</td><td>{{ m.alasan }}</td><td>{{ m.nomor_surat }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  <h3>X. Kelulusan</h3>
+  {% match b.kelulusan %}
+    {% when Some(k) %}
+    <table class="table-cetak">
+      <tr><th>Tahun / Tanggal</th><td>{{ k.tahun }} / {{ k.tanggal_lulus }}</td></tr>
+      <tr><th>Nomor Ijazah</th><td>{{ k.nomor_ijazah }}</td></tr>
+      <tr><th>Nomor Transkrip</th><td>{{ k.nomor_transkrip }}</td></tr>
+      <tr><th>Predikat</th><td>{{ k.predikat }}</td></tr>
+      <tr><th>Tindak Lanjut</th><td>{{ k.tindak_lanjut }}</td></tr>
+    </table>
+    {% when None %}
+    <p>- (belum dinyatakan lulus)</p>
+  {% endmatch %}
+
+  <div class="ttd">
+    <div>
+      <p>Mengetahui,<br>Wali Kelas / Guru BK</p>
+      <div class="ttd-space"></div>
+      <p>( ........................ )</p>
+    </div>
+    <div>
+      <p>Kepala Sekolah</p>
+      <div class="ttd-space"></div>
+      <p><strong>{{ sekolah.kepala_nama }}</strong><br>NIP. {{ sekolah.kepala_nip }}</p>
+    </div>
+  </div>
+  <div class="cetak-footer">Dokumen dicetak dari Sistem Buku Induk SMK pada {{ tanggal_cetak }}. Periksa keaslian terhadap arsip digital berkas pendukung.</div>
+</section>
+{% endfor %}
+</body>
+</html>

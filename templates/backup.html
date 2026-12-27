@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Backup &amp; Sistem{% endblock %}
+{% block heading %}Backup &amp; Kesehatan Sistem{% endblock %}
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-num">{{ total_siswa }}</div>
+    <div class="stat-label">Total Buku Induk</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ total_pengguna }}</div>
+    <div class="stat-label">Pengguna</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ total_dokumen }}</div>
+    <div class="stat-label">Arsip Dokumen ({{ total_arsip }})</div>
+  </div>
+</div>
+
+<section class="card">
+  <h2>Database</h2>
+  <dl class="dl-grid">
+    <dt>Mesin Database</dt><dd>{{ db_kind }}</dd>
+    <dt>Arsip Dokumen Terunggah</dt><dd>{{ total_dokumen }} berkas ({{ total_arsip }})</dd>
+  </dl>
+  <p class="muted">Buat cadangan berkala (mis. setiap akhir pekan) dan simpan salinannya di luar server. Pada SQLite cadangan berupa berkas database utuh; pada PostgreSQL dibuat dengan pg_dump.</p>
+  <form method="post" action="/backup/buat" onsubmit="return confirm('Buat berkas cadangan sekarang?')">
+    <button class="btn btn-primary" type="submit">Buat Backup Sekarang</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Daftar Cadangan</h2>
+  {% if backups.is_empty() %}
+  <p class="muted">Belum ada berkas cadangan.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Nama Berkas</th><th>Ukuran (byte)</th><th>Terakhir Diubah</th><th>Unduh</th></tr></thead>
+    <tbody>
+    {% for b in backups %}
+      <tr><td class="nowrap">{{ b.nama }}</td><td class="num">{{ b.ukuran }}</td><td class="nowrap">{{ b.modified }}</td><td><a class="btn btn-small" href="/backup/{{ b.nama }}">Unduh</a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</section>
+{% endblock %}

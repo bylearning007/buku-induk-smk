@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Portal Saya{% endblock %}
+{% block heading %}{% if is_alumni %}Portal Alumni{% else %}Portal Siswa{% endif %}{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="card-head">
+    <div>
+      <h2>{{ siswa.nama }}</h2>
+      <div class="muted">No. Induk {{ siswa.nomor_induk }} &middot; NISN {{ siswa.nisn }} &middot; {{ siswa.jurusan_nama }} - {{ siswa.tingkat_label }} {{ siswa.rombel_nama }}</div>
+    </div>
+    <span class="badge {{ siswa.status_class }}">{{ siswa.status }}</span>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/rapor/{{ siswa.id }}" target="_blank">Rapor Saya</a>
+    <a class="btn" href="/transkrip/{{ siswa.id }}" target="_blank">Transkrip</a>
+    <a class="btn" href="/cetak/buku-induk/{{ siswa.id }}" target="_blank">Buku Induk Saya</a>
+  </div>
+</section>
+
+{% if !is_alumni %}
+<div class="grid-2">
+  <section class="card">
+    <h2>Kehadiran Semester Ini</h2>
+    <div class="stats-grid" style="margin-bottom:0">
+      <div class="stat-card"><div class="stat-num">{{ hadir }}</div><div class="stat-label">Hadir</div></div>
+      <div class="stat-card"><div class="stat-num">{{ izin }}</div><div class="stat-label">Izin</div></div>
+      <div class="stat-card"><div class="stat-num">{{ sakit }}</div><div class="stat-label">Sakit</div></div>
+      <div class="stat-card"><div class="stat-num">{{ alpa }}</div><div class="stat-label">Alpa</div></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Jadwal Hari Ini</h2>
+    {% if jadwal_hari_ini.is_empty() %}
+    <p class="muted">Tidak ada jadwal hari ini.</p>
+    {% else %}
+    <table class="table">
+      <thead><tr><th>JP</th><th>Mata Pelajaran</th><th>Ruang</th></tr></thead>
+      <tbody>
+      {% for j in jadwal_hari_ini %}
+        <tr><td class="nowrap">{{ j.jp_label }}</td><td>{{ j.mapel_nama }}</td><td>{{ j.ruang }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <h2>Nilai Semester Berjalan</h2>
+  {% if nilai_rows.is_empty() %}
+  <p class="muted">Belum ada nilai pada semester ini.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Mata Pelajaran</th><th>Komponen</th><th>Nilai</th><th>Predikat</th><th>Guru</th></tr></thead>
+    <tbody>
+    {% for n in nilai_rows %}
+      <tr><td>{{ n.mapel_nama }}</td><td>{{ n.komponen }}</td><td><strong>{{ n.nilai_label }}</strong></td><td>{{ n.predikat }}</td><td>{{ n.guru_nama }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Tagihan Saya</h2>
+  {% if tagihan_rows.is_empty() %}
+  <p class="muted">Tidak ada tagihan.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Jenis</th><th>Periode</th><th>Sisa</th><th>Status</th><th>Bayar Online</th></tr></thead>
+    <tbody>
+    {% for t in tagihan_rows %}
+      <tr>
+        <td>{{ t.jenis_nama }}</td><td class="nowrap">{{ t.periode }}</td><td class="nowrap"><strong>{{ t.sisa_label }}</strong></td>
+        <td><span class="badge {{ t.status_class }}">{{ t.status }}</span></td>
+        <td>
+          {% if t.status != "Lunas" %}
+          <form method="post" action="/keuangan/tagihan/{{ t.id }}/bayar-gateway" class="inline-action">
+            <select name="metode"><option>QRIS</option><option>VA</option></select>
+            <button class="btn btn-small btn-primary" type="submit">Bayar</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Jurnal PKL Saya</h2>
+  {% if pkl_rows.is_empty() %}
+  <p class="muted">Belum ada data PKL. Jurnal dapat diisi setelah data PKL tercatat oleh sekolah.</p>
+  {% else %}
+  <details class="add-box" open><summary class="btn btn-primary">+ Tulis Jurnal Hari Ini</summary>
+    <form method="post" action="/portal-saya/jurnal" class="form-grid">
+      <label>Data PKL *
+        <select name="pkl_id" required><option value="">-- Pilih PKL --</option>
+        {% for p in pkl_rows %}<option value="{{ p.id }}">{{ p.industri }} ({{ p.mulai }} s.d. {{ p.selesai }})</option>{% endfor %}
+        </select>
+      </label>
+      <label>Tanggal <input type="date" name="tanggal"></label>
+      <label>Jam Mulai <input type="time" name="jam_mulai"></label>
+      <label>Jam Selesai <input type="time" name="jam_selesai"></label>
+      <label class="span-2">Kegiatan Hari Ini * <textarea name="kegiatan" rows="3" required></textarea></label>
+      <button class="btn btn-primary" type="submit">Kirim Jurnal (menunggu persetujuan)</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+{% else %}
+<section class="card">
+  <h2>Tracer Study Alumni</h2>
+  <p class="muted">Beri tahu sekolah kabar Anda setelah lulus — data ini membantu evaluasi &amp; akreditasi sekolah.</p>
+  <form method="post" action="/portal-saya/tracer" class="form-grid">
+    <label>Tanggal Melapor <input type="date" name="tanggal"></label>
+    <label>Status Terakhir *
+      <select name="status_terakhir"><option>Bekerja</option><option>Kuliah</option><option>Wirausaha</option><option>Mencari Kerja</option><option>Lainnya</option></select>
+    </label>
+    <label>Tempat Kerja / Institusi Pendidikan <input name="institusi" placeholder="mis. PT Maju / Universitas X"></label>
+    <label>Penghasilan per Bulan
+      <select name="penghasilan"><option value="">-</option><option>&lt; Rp1.000.000</option><option>Rp1.000.000 - Rp2.000.000</option><option>Rp2.000.000 - Rp3.000.000</option><option>Rp3.000.000 - Rp5.000.000</option><option>&gt; Rp5.000.000</option></select>
+    </label>
+    <button class="btn btn-primary" type="submit">Kirim Tracer</button>
+  </form>
+  {% if !tracer_riwayat.is_empty() %}
+  <div class="table-wrap" style="margin-top:14px"><table class="table">
+    <thead><tr><th>Tanggal</th><th>Status</th><th>Institusi</th><th>Penghasilan</th></tr></thead>
+    <tbody>
+    {% for t in tracer_riwayat %}
+      <tr><td class="nowrap">{{ t.tanggal }}</td><td>{{ t.status_terakhir }}</td><td>{{ t.institusi }}</td><td>{{ t.penghasilan }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Lowongan BKK untuk Alumni</h2>
+  {% if lowongan.is_empty() %}
+  <p class="muted">Belum ada lowongan aktif.</p>
+  {% else %}
+  {% for l in lowongan %}
+  <div class="lowongan-item">
+    <div>
+      <strong>{{ l.judul }}</strong> — {{ l.perusahaan }}
+      <div class="muted">{{ l.deskripsi }}</div>
+      <div class="muted small">Kontak: {{ l.kontak }} &middot; Batas: {{ l.batas_akhir }}</div>
+    </div>
+    <form method="post" action="/portal-saya/lamar/{{ l.id }}" class="inline-action">
+      <input name="catatan" placeholder="Catatan lamaran (opsional)">
+      <button class="btn btn-small btn-primary" type="submit">Lamar</button>
+    </form>
+  </div>
+  {% endfor %}
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

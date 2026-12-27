@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Data Guru{% endblock %}
+{% block heading %}Data Guru &amp; Tenaga Pendidik (GTK){% endblock %}
+{% block content %}
+<section class="card">
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Nama</th><th>NIP</th><th>NUPTK</th><th>Status</th><th>Jabatan</th><th>Bidang Keahlian</th><th>Status Data</th><th></th></tr></thead>
+    <tbody>
+    {% for g in rows %}
+      <tr>
+        <td><a href="/guru/{{ g.id }}"><strong>{{ g.nama }}</strong></a></td>
+        <td class="nowrap">{{ g.nip }}</td>
+        <td class="nowrap">{{ g.nuptk }}</td>
+        <td>{{ g.status_kepegawaian }}</td>
+        <td>{{ g.jabatan }}</td>
+        <td>{{ g.bidang_keahlian }}</td>
+        <td><span class="badge {{ g.aktif_class }}">{{ g.aktif_label }}</span></td>
+        <td><a class="btn btn-small" href="/guru/{{ g.id }}">Profil &amp; Riwayat</a></td>
+      </tr>
+    {% endfor %}
+    {% if rows.is_empty() %}
+      <tr><td colspan="8" class="muted center">Belum ada data guru. Tambahkan melalui formulir di bawah.</td></tr>
+    {% endif %}
+    </tbody>
+  </table></div>
+  {% if can_manage %}
+  <details class="add-box"><summary class="btn btn-primary">+ Tambah Guru</summary>
+    <form method="post" action="/guru" class="form-grid">
+      <label>Nama Lengkap * <input name="nama" required></label>
+      <label>Tautkan Akun Pengguna (untuk portal guru)
+        <select name="user_id"><option value="">-- Belum ada akun --</option>
+        {% for u in user_options %}<option value="{{ u.id }}">{{ u.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>NIP <input name="nip"></label>
+      <label>NUPTK <input name="nuptk"></label>
+      <label>Jenis Kelamin
+        <select name="jenis_kelamin"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select>
+      </label>
+      <label>Agama <input name="agama"></label>
+      <label>Status Kepegawaian
+        <select name="status_kepegawaian"><option>PNS</option><option>PPPK</option><option>GTY</option><option>Honorer</option><option>Lainnya</option></select>
+      </label>
+      <label>Jabatan <input name="jabatan" placeholder="mis. Guru Kelas / Kaprog RPL"></label>
+      <label>Bidang Keahlian <input name="bidang_keahlian" placeholder="mis. Pengembangan Perangkat Lunak"></label>
+      <label>No. Sertifikat Pendidik <input name="sertifikat_no"></label>
+      <label>Mapel Sertifikasi <input name="sertifikat_mapel"></label>
+      <label>Telepon <input name="telepon"></label>
+      <label>Email <input name="email" type="email"></label>
+      <label>Status Data
+        <select name="aktif"><option value="1">Aktif</option><option value="0">Tidak Aktif</option></select>
+      </label>
+      <label class="span-2">Alamat <input name="alamat"></label>
+      <button class="btn btn-primary" type="submit">Simpan Guru</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+{% endblock %}

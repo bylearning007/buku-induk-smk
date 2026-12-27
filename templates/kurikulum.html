@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Kurikulum{% endblock %}
+{% block heading %}Struktur Kurikulum{% endblock %}
+{% block content %}
+<section class="card">
+  <p class="muted">Mata pelajaran per jurusan/tingkat membentuk struktur kurikulum (Merdeka/K13). Penugasan guru pengampu dan jadwal pelajaran merujuk ke daftar ini.</p>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Kode</th><th>Mata Pelajaran</th><th>Kelompok</th><th>Kurikulum</th><th>Fase</th><th>Jurusan</th><th>Tingkat</th>{% if can_manage %}<th>Aksi</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for m in rows %}
+      <tr><td class="nowrap">{{ m.kode }}</td><td><strong>{{ m.nama }}</strong></td><td>{{ m.kelompok }}</td><td>{{ m.kurikulum }}</td><td>{{ m.fase }}</td><td>{{ m.jurusan_nama }}</td><td>{{ m.tingkat_label }}</td>
+      {% if can_manage %}<td><form method="post" action="/kurikulum/mapel/{{ m.id }}/hapus" onsubmit="return confirm('Hapus mata pelajaran ini?')"><button class="btn btn-small btn-danger" type="submit">Hapus</button></form></td>{% endif %}
+      </tr>
+    {% endfor %}
+    {% if rows.is_empty() %}
+      <tr><td colspan="8" class="muted center">Belum ada mata pelajaran.</td></tr>
+    {% endif %}
+    </tbody>
+  </table></div>
+  {% if can_manage %}
+  <details class="add-box"><summary class="btn btn-primary">+ Tambah Mata Pelajaran</summary>
+    <form method="post" action="/kurikulum/mapel" class="form-grid">
+      <label>Kode <input name="kode" placeholder="mis. MAT"></label>
+      <label>Nama Mata Pelajaran * <input name="nama" required></label>
+      <label>Kelompok
+        <select name="kelompok"><option>A</option><option>B</option><option>C</option><option>Projek</option></select>
+      </label>
+      <label>Kurikulum
+        <select name="kurikulum"><option>Merdeka</option><option>K13</option></select>
+      </label>
+      <label>Fase
+        <select name="fase"><option>E/F</option><option>E</option><option>F</option></select>
+      </label>
+      <label>Jurusan (kosong = semua jurusan)
+        <select name="jurusan_id"><option value="">-- Semua Jurusan --</option>
+        {% for j in jurusan_options %}<option value="{{ j.id }}">{{ j.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Tingkat (kosong = semua)
+        <select name="tingkat"><option value="">Semua Tingkat</option><option value="10">X</option><option value="11">XI</option><option value="12">XII</option></select>
+      </label>
+      <button class="btn btn-primary" type="submit">Simpan</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+{% endblock %}

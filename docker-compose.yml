@@ -1,0 +1,42 @@
+services:
+  app:
+    build: .
+    container_name: buku-induk-smk
+    environment:
+      # Ganti password database sesuai lingkungan produksi.
+      DATABASE_URL: "postgres://smk:${POSTGRES_PASSWORD:-smksecret}@db:5432/buku_induk"
+      UPLOAD_DIR: "/app/uploads"
+      BACKUP_DIR: "/app/backups"
+      HOST: "0.0.0.0"
+      PORT: "8080"
+      SEED_DEMO: "false"
+    ports:
+      - "8080:8080"
+    volumes:
+      - app_uploads:/app/uploads
+      - app_backups:/app/backups
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    container_name: buku-induk-db
+    environment:
+      POSTGRES_USER: smk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-smksecret}
+      POSTGRES_DB: buku_induk
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smk -d buku_induk"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  app_uploads:
+  app_backups:

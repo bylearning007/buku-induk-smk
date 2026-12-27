@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Pusat Persetujuan{% endblock %}
+{% block heading %}Pusat Persetujuan{% endblock %}
+{% block content %}
+<section class="card">
+  <p class="muted">Pengajuan dari Tata Usaha (kenaikan kelas massal, buka kunci arsip) harus disetujui Kepala Sekolah sebelum berlaku. Pengaju tidak dapat menyetujui pengajuannya sendiri.</p>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Waktu</th><th>Diajukan Oleh</th><th>Jenis</th><th>Detail</th><th>Status</th>{% if is_kepsek %}<th>Aksi</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for a in rows %}
+      <tr>
+        <td class="nowrap">{{ a.created_at }}</td>
+        <td>{{ a.diajukan_oleh_nama }}</td>
+        <td><strong>{{ a.jenis_label }}</strong></td>
+        <td>{{ a.detail_ringkas }}</td>
+        <td><span class="badge {{ a.status_class }}">{{ a.status }}</span></td>
+        {% if is_kepsek %}
+        <td class="nowrap">
+          {% if a.can_decide %}
+          <form method="post" action="/persetujuan/{{ a.id }}/setujui" onsubmit="return confirm('Setujui pengajuan ini? Perubahan akan langsung berlaku.')"><button class="btn btn-small btn-primary" type="submit">Setujui</button></form>
+          <form method="post" action="/persetujuan/{{ a.id }}/tolak" onsubmit="return confirm('Tolak pengajuan ini?')"><button class="btn btn-small btn-danger" type="submit">Tolak</button></form>
+          {% else %}
+          <span class="muted">-</span>
+          {% endif %}
+        </td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+    {% if rows.is_empty() %}
+      <tr><td colspan="6" class="muted center">Belum ada pengajuan.</td></tr>
+    {% endif %}
+    </tbody>
+  </table></div>
+  <div class="actions">
+    <a class="btn" href="/tahun-ajaran-baru">Buat Pengajuan Kenaikan Kelas</a>
+  </div>
+</section>
+{% endblock %}

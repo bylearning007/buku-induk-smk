@@ -1,0 +1,677 @@
+{% extends "base.html" %}
+{% block title %}Buku Induk - {{ siswa.nama }}{% endblock %}
+{% block heading %}Buku Induk Siswa{% endblock %}
+{% block content %}
+<section class="card detail-head">
+  <div>
+    <h2 class="detail-name">{{ siswa.nama }}</h2>
+    <div class="muted">
+      No. Induk <strong>{{ siswa.nomor_induk }}</strong> &middot; NISN <strong>{{ siswa.nisn }}</strong> &middot;
+      {{ siswa.jurusan_nama }} - Kelas {{ siswa.tingkat_label }} {{ siswa.rombel_nama }}
+    </div>
+  </div>
+  <div class="head-actions">
+    <span class="badge {{ siswa.status_class }}">{{ siswa.status }}</span>
+    {% if siswa.can_edit %}
+    <a class="btn" href="/siswa/{{ siswa.id }}/edit">Ubah Biodata</a>
+    {% endif %}
+    {% if siswa.can_unlock %}
+    <form method="post" action="/siswa/{{ siswa.id }}/buka-kunci" onsubmit="return confirm('Buka kunci arsip? Perubahan akan tercatat di audit log.')">
+      <button type="submit" class="btn btn-warning">Buka Kunci Arsip</button>
+    </form>
+    {% endif %}
+    {% if siswa.can_request_unlock %}
+    <form method="post" action="/siswa/{{ siswa.id }}/ajukan-buka-kunci" onsubmit="return confirm('Ajukan pembukaan kunci arsip ke Kepala Sekolah?')">
+      <button type="submit" class="btn btn-warning">Ajukan Buka Kunci</button>
+    </form>
+    {% endif %}
+    {% if siswa.can_cetak %}
+    <a class="btn btn-primary" href="/cetak/buku-induk/{{ siswa.id }}" target="_blank">Cetak Buku Induk</a>
+    {% endif %}
+    <a class="btn" href="/siswa">Kembali</a>
+  </div>
+</section>
+{% if siswa.locked %}
+<div class="alert alert-warning">Buku induk ini <strong>terkunci sebagai arsip</strong> (status: {{ siswa.status }}). Isian tidak dapat diubah kecuali kunci dibuka oleh Kepala Sekolah/TU.</div>
+{% endif %}
+
+<section class="card">
+  <h2>1. Biodata Siswa</h2>
+  <dl class="dl-grid">
+    <dt>Nama Lengkap</dt><dd>{{ siswa.nama }}</dd>
+    <dt>NISN / NIS</dt><dd>{{ siswa.nisn }} / {{ siswa.nis }}</dd>
+    <dt>Tempat, Tanggal Lahir</dt><dd>{{ siswa.tempat_lahir }}, {{ siswa.tanggal_lahir }}</dd>
+    <dt>Jenis Kelamin</dt><dd>{{ siswa.jenis_kelamin }}</dd>
+    <dt>Agama</dt><dd>{{ siswa.agama }}</dd>
+    <dt>Alamat</dt><dd>{{ siswa.alamat }}</dd>
+    <dt>Telepon / Email</dt><dd>{{ siswa.telepon }} / {{ siswa.email }}</dd>
+    <dt>Keterangan Fisik</dt><dd>Gol. darah: {{ siswa.gol_darah }} &middot; Tinggi: {{ siswa.tinggi_badan }} cm &middot; Berat: {{ siswa.berat_badan }} kg</dd>
+    <dt>Bahasa di Rumah</dt><dd>{{ siswa.bahasa_rumah }}</dd>
+    <dt>Anak Ke- / Saudara</dt><dd>{{ siswa.anak_ke }} dari {{ siswa.jumlah_saudara }}</dd>
+    <dt>Kesehatan</dt><dd>{{ siswa.keterangan_kesehatan }}</dd>
+    <dt>Status Awal</dt><dd>{{ siswa.status_awal }} - masuk {{ siswa.tanggal_masuk }}</dd>
+    {% if !akun_siswa_label.is_empty() %}
+    <dt>Akun Portal Siswa</dt><dd>{{ akun_siswa_label }}</dd>
+    {% endif %}
+    <dt>Sekolah Asal</dt><dd>{{ siswa.asal_sekolah }} ({{ siswa.asal_alamat }}), lulus {{ siswa.tahun_lulus_asal }}, Ijazah {{ siswa.ijazah_asal_nomor }}</dd>
+  </dl>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>2. Orang Tua / Wali</h2></div>
+  {% if orang_tua.is_empty() %}
+  <p class="muted">Belum ada data orang tua/wali.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Hubungan</th><th>Nama</th><th>NIK</th><th>Pendidikan</th><th>Pekerjaan</th><th>Penghasilan</th><th>Telepon</th><th>Alamat</th>{% if siswa.can_edit %}<th>Aksi</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for o in orang_tua %}
+      <tr>
+        <td>{{ o.hubungan }}</td><td><strong>{{ o.nama }}</strong></td><td class="nowrap">{{ o.nik_display }}</td>
+        <td>{{ o.pendidikan }}</td><td>{{ o.pekerjaan }}</td><td class="nowrap">{{ o.penghasilan }}</td>
+        <td class="nowrap">{{ o.telepon }}</td><td>{{ o.alamat }}</td>
+        {% if siswa.can_edit %}
+        <td class="nowrap">
+          <details class="inline-details">
+            <summary class="btn btn-small">Ubah</summary>
+            <form method="post" action="/orangtua/{{ o.id }}/ubah" class="mini-form">
+              <input type="hidden" name="siswa_id" value="{{ siswa.id }}">
+              <label>Hubungan <select name="hubungan"><option {% if o.hubungan == "Ayah" %}selected{% endif %}>Ayah</option><option {% if o.hubungan == "Ibu" %}selected{% endif %}>Ibu</option><option {% if o.hubungan == "Wali" %}selected{% endif %}>Wali</option></select></label>
+              <label>Nama <input name="nama" value="{{ o.nama }}"></label>
+              <label>NIK <input name="nik" value="{{ o.nik_display }}" maxlength="16"></label>
+              <label>Pendidikan <input name="pendidikan" value="{{ o.pendidikan }}"></label>
+              <label>Pekerjaan <input name="pekerjaan" value="{{ o.pekerjaan }}"></label>
+              <label>Penghasilan <input name="penghasilan" value="{{ o.penghasilan }}"></label>
+              <label>Agama <input name="agama" value="{{ o.agama }}"></label>
+              <label>Alamat <input name="alamat" value="{{ o.alamat }}"></label>
+              <label>Telepon <input name="telepon" value="{{ o.telepon }}"></label>
+              <label>Keterangan <input name="keterangan" value="{{ o.keterangan }}"></label>
+              <button class="btn btn-small btn-primary" type="submit">Simpan</button>
+            </form>
+          </details>
+          <form method="post" action="/orangtua/{{ o.id }}/hapus" onsubmit="return confirm('Hapus data ini?')"><button class="btn btn-small btn-danger" type="submit">Hapus</button></form>
+        </td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  {% if siswa.can_edit %}
+  <details class="add-box">
+    <summary class="btn btn-primary">+ Tambah Orang Tua/Wali</summary>
+    <form method="post" action="/siswa/{{ siswa.id }}/orangtua" class="form-grid">
+      <label>Hubungan <select name="hubungan"><option>Ayah</option><option>Ibu</option><option>Wali</option></select></label>
+      <label>Nama * <input name="nama" required></label>
+      <label>NIK <input name="nik" maxlength="16"></label>
+      <label>Pendidikan <input name="pendidikan"></label>
+      <label>Pekerjaan <input name="pekerjaan"></label>
+      <label>Penghasilan <input name="penghasilan"></label>
+      <label>Agama <input name="agama"></label>
+      <label>Telepon <input name="telepon"></label>
+      <label class="span-2">Alamat <input name="alamat"></label>
+      <label class="span-2">Keterangan <input name="keterangan"></label>
+      <button class="btn btn-primary" type="submit">Simpan</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>3. Riwayat Pendidikan Sebelumnya</h2>
+  {% if pendidikan.is_empty() %}
+  <p class="muted">Belum ada data pendidikan sebelumnya.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Jenjang</th><th>Nama Sekolah</th><th>Alamat</th><th>Tahun Lulus</th><th>No. Ijazah</th>{% if siswa.can_edit %}<th>Aksi</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for p in pendidikan %}
+      <tr><td>{{ p.jenjang }}</td><td><strong>{{ p.nama_sekolah }}</strong></td><td>{{ p.alamat }}</td><td>{{ p.tahun_lulus_label }}</td><td>{{ p.nomor_ijazah }}</td>
+      {% if siswa.can_edit %}
+      <td class="nowrap">
+        <details class="inline-details"><summary class="btn btn-small">Ubah</summary>
+          <form method="post" action="/pendidikan/{{ p.id }}/ubah" class="mini-form">
+            <label>Jenjang <input name="jenjang" value="{{ p.jenjang }}"></label>
+            <label>Nama Sekolah <input name="nama_sekolah" value="{{ p.nama_sekolah }}"></label>
+            <label>Alamat <input name="alamat" value="{{ p.alamat }}"></label>
+            <label>Tahun Lulus <input name="tahun_lulus" value="{{ p.tahun_lulus_label }}"></label>
+            <label>No. Ijazah <input name="nomor_ijazah" value="{{ p.nomor_ijazah }}"></label>
+            <button class="btn btn-small btn-primary" type="submit">Simpan</button>
+          </form>
+        </details>
+        <form method="post" action="/pendidikan/{{ p.id }}/hapus" onsubmit="return confirm('Hapus data ini?')"><button class="btn btn-small btn-danger" type="submit">Hapus</button></form>
+      </td>
+      {% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  {% if siswa.can_edit %}
+  <details class="add-box"><summary class="btn btn-primary">+ Tambah Pendidikan</summary>
+    <form method="post" action="/siswa/{{ siswa.id }}/pendidikan" class="form-grid">
+      <label>Jenjang <select name="jenjang"><option>SMP/MTs</option><option>SD/MI</option><option>Paket B</option><option>Lainnya</option></select></label>
+      <label>Nama Sekolah * <input name="nama_sekolah" required></label>
+      <label>Alamat <input name="alamat"></label>
+      <label>Tahun Lulus <input name="tahun_lulus" type="number"></label>
+      <label>Nomor Ijazah <input name="nomor_ijazah"></label>
+      <button class="btn btn-primary" type="submit">Simpan</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>4. Riwayat Kelas (Linimasa)</h2>
+  {% if riwayat.is_empty() %}
+  <p class="muted">Belum ada riwayat kelas.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Tahun Ajaran</th><th>Rombel</th><th>Jurusan</th><th>Wali Kelas</th><th>Status</th><th>Berlaku</th><th>Catatan</th></tr></thead>
+    <tbody>
+    {% for h in riwayat %}
+      <tr><td>{{ h.tahun_ajaran_nama }}</td><td><strong>{{ h.rombel_nama }}</strong></td><td>{{ h.jurusan_nama }}</td><td>{{ h.wali_nama }}</td><td>{{ h.status }}</td><td class="nowrap">{{ h.berlaku_dari }} s.d. {{ h.berlaku_sampai }}</td><td>{{ h.catatan }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  <p class="muted">Riwayat kelas bertambah otomatis setiap kenaikan kelas massal per tahun ajaran (Fase 2).</p>
+  {% if siswa.can_edit %}
+  <details class="add-box"><summary class="btn">Pindahkan Rombel Siswa</summary>
+    <form method="post" action="/siswa/{{ siswa.id }}/pindah-rombel" class="form-grid">
+      <label>Rombel Tujuan
+        <select name="rombel_id" required>
+          <option value="">-- Pilih rombel --</option>
+          {% for r in rombel_opts %}<option value="{{ r.id }}">{{ r.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <button class="btn btn-primary" type="submit">Pindahkan</button>
+    </form>
+    <p class="muted">Riwayat kelas lama ditutup dan riwayat baru pada rombel tujuan dicatat.</p>
+  </details>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>5. Prestasi</h2>
+  {% if prestasi.is_empty() %}
+  <p class="muted">Belum ada prestasi tercatat.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Tanggal</th><th>Prestasi</th><th>Tingkat</th><th>Penyelenggara</th><th>Keterangan</th>{% if siswa.can_catatan %}<th>Aksi</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for p in prestasi %}
+      <tr><td class="nowrap">{{ p.tanggal }}</td><td><strong>{{ p.nama }}</strong></td><td>{{ p.tingkat }}</td><td>{{ p.penyelenggara }}</td><td>{{ p.keterangan }}</td>
+      {% if siswa.can_catatan %}<td><form method="post" action="/prestasi/{{ p.id }}/hapus" onsubmit="return confirm('Hapus prestasi ini?')"><button class="btn btn-small btn-danger" type="submit">Hapus</button></form></td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  {% if siswa.can_catatan %}
+  <details class="add-box"><summary class="btn btn-primary">+ Tambah Prestasi</summary>
+    <form method="post" action="/siswa/{{ siswa.id }}/prestasi" class="form-grid">
+      <label>Tanggal <input type="date" name="tanggal"></label>
+      <label>Nama Prestasi * <input name="nama" required></label>
+      <label>Tingkat <select name="tingkat"><option>Sekolah</option><option>Kecamatan</option><option>Kabupaten/Kota</option><option>Provinsi</option><option>Nasional</option><option>Internasional</option></select></label>
+      <label>Penyelenggara <input name="penyelenggara"></label>
+      <label class="span-2">Keterangan <input name="keterangan"></label>
+      <button class="btn btn-primary" type="submit">Simpan</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>6. Pelanggaran &amp; Kedisiplinan <span class="muted">(Total poin: {{ total_poin }})</span></h2>
+  {% if pelanggaran.is_empty() %}
+  <p class="muted">Tidak ada catatan pelanggaran.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th>Sanksi</th><th>Poin</th><th>Dilaporkan</th>{% if siswa.can_catatan %}<th>Aksi</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for p in pelanggaran %}
+      <tr><td class="nowrap">{{ p.tanggal }}</td><td>{{ p.jenis }}</td><td>{{ p.keterangan }}</td><td>{{ p.sanksi }}</td><td>{{ p.poin }}</td><td>{{ p.dilaporkan_oleh }}</td>
+      {% if siswa.can_catatan %}<td><form method="post" action="/pelanggaran/{{ p.id }}/hapus" onsubmit="return confirm('Hapus catatan ini?')"><button class="btn btn-small btn-danger" type="submit">Hapus</button></form></td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  {% if siswa.can_catatan %}
+  <details class="add-box"><summary class="btn btn-primary">+ Catat Pelanggaran</summary>
+    <form method="post" action="/siswa/{{ siswa.id }}/pelanggaran" class="form-grid">
+      <label>Tanggal <input type="date" name="tanggal"></label>
+      <label>Jenis Pelanggaran * <input name="jenis" required></label>
+      <label>Poin <input type="number" name="poin" value="0"></label>
+      <label>Sanksi <input name="sanksi"></label>
+      <label class="span-2">Keterangan <textarea name="keterangan" rows="2"></textarea></label>
+      <button class="btn btn-primary" type="submit">Simpan</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>7. Praktik Kerja Lapangan (PKL)</h2>
+  {% if pkl.is_empty() %}
+  <p class="muted">Belum ada data PKL.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Industri</th><th>Periode</th><th>Guru Pembimbing</th><th>Pembimbing Industri</th><th>Nilai</th><th>Keterangan</th>{% if siswa.can_mutasi %}<th>Aksi</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for p in pkl %}
+      <tr><td><strong>{{ p.industri }}</strong><br><span class="muted">{{ p.alamat_industri }}</span></td><td class="nowrap">{{ p.mulai }} s.d. {{ p.selesai }}</td><td>{{ p.guru_pembimbing }}</td><td>{{ p.pembimbing_industri }}</td><td>{{ p.nilai }}</td><td>{{ p.keterangan }}</td>
+      {% if siswa.can_mutasi %}<td><form method="post" action="/pkl/{{ p.id }}/hapus" onsubmit="return confirm('Hapus data PKL ini?')"><button class="btn btn-small btn-danger" type="submit">Hapus</button></form></td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  <h3>Jurnal Harian PKL</h3>
+  {% if jurnal_rows.is_empty() %}
+  <p class="muted">Belum ada jurnal PKL.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Jam</th><th>Industri</th><th>Status Guru</th>{% if siswa.can_mutasi %}<th>Aksi</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for j in jurnal_rows %}
+      <tr>
+        <td class="nowrap">{{ j.tanggal }}</td>
+        <td>{{ j.kegiatan }}{% if !j.komentar_guru.is_empty() %}<br><span class="muted">Komentar guru: {{ j.komentar_guru }}</span>{% endif %}</td>
+        <td class="nowrap">{{ j.jam_mulai }} - {{ j.jam_selesai }}</td>
+        <td>{{ j.industri_nama }}</td>
+        <td>{% if j.disetujui %}<span class="badge badge-green">Disetujui</span>{% else %}<span class="badge badge-amber">Menunggu</span>{% endif %}</td>
+        {% if siswa.can_mutasi %}
+        <td class="nowrap">
+          {% if !j.disetujui %}
+          <details class="inline-details"><summary class="btn btn-small btn-primary">Setujui</summary>
+            <form method="post" action="/jurnal/{{ j.id }}/setujui" class="mini-form">
+              <label>Komentar Guru <input name="komentar"></label>
+              <button class="btn btn-small btn-primary" type="submit">Setujui</button>
+            </form>
+          </details>
+          {% endif %}
+          <form method="post" action="/jurnal/{{ j.id }}/hapus" onsubmit="return confirm('Hapus jurnal ini?')"><button class="btn btn-small btn-danger" type="submit">Hapus</button></form>
+        </td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  {% if siswa.can_mutasi %}
+  <details class="add-box"><summary class="btn">+ Tambah Jurnal PKL</summary>
+    <form method="post" action="/siswa/{{ siswa.id }}/jurnal" class="form-grid">
+      <label>Data PKL *
+        <select name="pkl_id" required><option value="">-- Pilih PKL --</option>
+        {% for p in pkl %}<option value="{{ p.id }}">{{ p.industri }} ({{ p.mulai }} s.d. {{ p.selesai }})</option>{% endfor %}
+        </select>
+      </label>
+      <label>Tanggal <input type="date" name="tanggal"></label>
+      <label>Jam Mulai <input type="time" name="jam_mulai"></label>
+      <label>Jam Selesai <input type="time" name="jam_selesai"></label>
+      <label class="span-2">Kegiatan * <textarea name="kegiatan" rows="3" required></textarea></label>
+      <button class="btn btn-primary" type="submit">Simpan Jurnal</button>
+    </form>
+  </details>
+  {% endif %}
+
+  {% if siswa.can_mutasi %}
+  <details class="add-box"><summary class="btn btn-primary">+ Tambah PKL</summary>
+    <form method="post" action="/siswa/{{ siswa.id }}/pkl" class="form-grid">
+      <label>Mitra Industri Terdaftar
+        <select name="industri_id"><option value="">-- Industri lain (isi nama manual) --</option>
+        {% for i in industri_options %}<option value="{{ i.id }}">{{ i.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Nama Industri * <input name="industri" required></label>
+      <label>Alamat Industri <input name="alamat_industri"></label>
+      <label>Pembimbing Industri <input name="pembimbing_industri"></label>
+      <label>Guru Pembimbing <input name="guru_pembimbing"></label>
+      <label>Mulai <input type="date" name="mulai"></label>
+      <label>Selesai <input type="date" name="selesai"></label>
+      <label>Nilai PKL <input name="nilai" placeholder="mis. Sangat Baik / 85"></label>
+      <label>Keterangan <input name="keterangan"></label>
+      <button class="btn btn-primary" type="submit">Simpan</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>8. UKK &amp; Sertifikasi Kompetensi</h2>
+  {% if ukk.is_empty() %}
+  <p class="muted">Belum ada data UKK/sertifikasi.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Tanggal</th><th>Skema</th><th>LSP</th><th>Hasil</th><th>No. Sertifikat</th><th>Nilai</th>{% if siswa.can_mutasi %}<th>Aksi</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for u in ukk %}
+      <tr><td class="nowrap">{{ u.tanggal }}</td><td>{{ u.skema }}</td><td>{{ u.lsp }}</td><td>{{ u.hasil }}</td><td class="nowrap">{{ u.nomor_sertifikat }}</td><td>{{ u.nilai }}</td>
+      {% if siswa.can_mutasi %}<td><form method="post" action="/ukk/{{ u.id }}/hapus" onsubmit="return confirm('Hapus data UKK ini?')"><button class="btn btn-small btn-danger" type="submit">Hapus</button></form></td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  {% if siswa.can_mutasi %}
+  <details class="add-box"><summary class="btn btn-primary">+ Tambah UKK/Sertifikasi</summary>
+    <form method="post" action="/siswa/{{ siswa.id }}/ukk" class="form-grid">
+      <label>Skema Sertifikasi * <input name="skema" required></label>
+      <label>LSP <input name="lsp"></label>
+      <label>Tanggal Ujian <input type="date" name="tanggal"></label>
+      <label>Hasil <select name="hasil"><option>Kompeten</option><option>Belum Kompeten</option><option>Dalam Proses</option></select></label>
+      <label>Nomor Sertifikat <input name="nomor_sertifikat"></label>
+      <label>Nilai <input name="nilai"></label>
+      <button class="btn btn-primary" type="submit">Simpan</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>9. Mutasi</h2>
+  {% if mutasi.is_empty() %}
+  <p class="muted">Belum ada catatan mutasi.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Jenis</th><th>Tanggal</th><th>Sekolah Asal/Tujuan</th><th>Alasan</th><th>No. Surat</th><th>Keterangan</th></tr></thead>
+    <tbody>
+    {% for m in mutasi %}
+      <tr><td><span class="badge badge-amber">{{ m.jenis }}</span></td><td class="nowrap">{{ m.tanggal }}</td><td>{{ m.sekolah_lawan }}</td><td>{{ m.alasan }}</td><td>{{ m.nomor_surat }}</td><td>{{ m.keterangan }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  {% if siswa.can_mutasi %}
+  <details class="add-box"><summary class="btn btn-primary">+ Catat Mutasi</summary>
+    <form method="post" action="/siswa/{{ siswa.id }}/mutasi" class="form-grid">
+      <label>Jenis Mutasi *
+        <select name="jenis"><option value="Keluar">Keluar (pindah sekolah)</option><option value="Masuk">Masuk (pindahan tercatat)</option></select>
+      </label>
+      <label>Tanggal <input type="date" name="tanggal"></label>
+      <label>Sekolah Tujuan/Asal <input name="sekolah_lawan"></label>
+      <label>Nomor Surat Mutasi <input name="nomor_surat"></label>
+      <label class="span-2">Alasan Mutasi <textarea name="alasan" rows="2"></textarea></label>
+      <label class="span-2">Keterangan <input name="keterangan"></label>
+      <button class="btn btn-warning" type="submit">Simpan Mutasi</button>
+    </form>
+    <p class="muted">Mutasi <strong>Keluar</strong> akan mengubah status siswa dan mengunci buku induk sebagai arsip.</p>
+  </details>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>10. Kelulusan</h2>
+  {% match kelulusan %}
+    {% when Some(k) %}
+    <dl class="dl-grid">
+      <dt>Tahun Lulus</dt><dd>{{ k.tahun }} ({{ k.tanggal_lulus }})</dd>
+      <dt>Nomor Ijazah</dt><dd>{{ k.nomor_ijazah }}</dd>
+      <dt>Nomor Transkrip</dt><dd>{{ k.nomor_transkrip }}</dd>
+      <dt>Predikat</dt><dd>{{ k.predikat }}</dd>
+      <dt>Tindak Lanjut</dt><dd>{{ k.tindak_lanjut }}</dd>
+    </dl>
+    {% when None %}
+    <p class="muted">Belum dinyatakan lulus.</p>
+  {% endmatch %}
+  {% if siswa.can_kelulusan %}
+  <details class="add-box"><summary class="btn btn-warning">+ Nyatakan Lulus</summary>
+    <form method="post" action="/siswa/{{ siswa.id }}/kelulusan" class="form-grid">
+      <label>Tahun Lulus <input type="number" name="tahun"></label>
+      <label>Tanggal Lulus <input type="date" name="tanggal_lulus"></label>
+      <label>Nomor Ijazah <input name="nomor_ijazah"></label>
+      <label>Nomor Transkrip <input name="nomor_transkrip"></label>
+      <label>Predikat <input name="predikat" placeholder="mis. Sangat Memuaskan"></label>
+      <label>Tindak Lanjut
+        <select name="tindak_lanjut"><option>Bekerja</option><option>Kuliah</option><option>Wirausaha</option><option>Belum ada keterangan</option></select>
+      </label>
+      <button class="btn btn-warning" type="submit">Simpan Kelulusan (mengunci arsip)</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+
+{% if siswa.can_view_wali_notes %}
+<section class="card">
+  <h2>11. Catatan Wali Kelas</h2>
+  {% if catatan_wali.is_empty() %}
+  <p class="muted">Belum ada catatan wali kelas.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Tanggal</th><th>Semester</th><th>Catatan</th><th>Oleh</th>{% if siswa.can_write_wali %}<th>Aksi</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for c in catatan_wali %}
+      <tr><td class="nowrap">{{ c.tanggal }}</td><td>{{ c.semester }}</td><td>{{ c.catatan }}</td><td>{{ c.oleh_nama }}</td>
+      {% if siswa.can_write_wali %}<td><form method="post" action="/catatan-wali/{{ c.id }}/hapus" onsubmit="return confirm('Hapus catatan ini?')"><button class="btn btn-small btn-danger" type="submit">Hapus</button></form></td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  {% if siswa.can_write_wali %}
+  <details class="add-box"><summary class="btn btn-primary">+ Tambah Catatan Wali Kelas</summary>
+    <form method="post" action="/siswa/{{ siswa.id }}/catatan-wali" class="form-grid">
+      <label>Tanggal <input type="date" name="tanggal"></label>
+      <label class="span-2">Catatan Perkembangan Siswa * <textarea name="catatan" rows="3" required placeholder="mis. Perkembangan sikap &amp; belajar semester ini..."></textarea></label>
+      <button class="btn btn-primary" type="submit">Simpan Catatan</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if siswa.can_bk_notes %}
+<section class="card bk-card">
+  <h2>12. Catatan Konseling BK (Rahasia)</h2>
+  <div class="alert alert-warning">Bagian ini <strong>rahasia</strong> — hanya Guru BK dan Kepala Sekolah yang dapat membaca. Isi konseling tidak dicantumkan ke audit log umum.</div>
+  {% if catatan_bk.is_empty() %}
+  <p class="muted">Belum ada catatan konseling.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Tanggal</th><th>Kategori</th><th>Catatan</th><th>Oleh</th>{% if siswa.can_bk_write %}<th>Aksi</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for c in catatan_bk %}
+      <tr><td class="nowrap">{{ c.tanggal }}</td><td>{{ c.kategori }}</td><td>{{ c.catatan }}</td><td>{{ c.oleh_nama }}</td>
+      {% if siswa.can_bk_write %}<td><form method="post" action="/catatan-bk/{{ c.id }}/hapus" onsubmit="return confirm('Hapus catatan konseling ini?')"><button class="btn btn-small btn-danger" type="submit">Hapus</button></form></td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  {% if siswa.can_bk_write %}
+  <details class="add-box"><summary class="btn btn-warning">+ Tambah Catatan Konseling</summary>
+    <form method="post" action="/siswa/{{ siswa.id }}/catatan-bk" class="form-grid">
+      <label>Tanggal <input type="date" name="tanggal"></label>
+      <label>Kategori
+        <select name="kategori"><option>Konseling</option><option>Perilaku</option><option>Akademik</option><option>Keluarga</option><option>Kedisiplinan</option><option>Lainnya</option></select>
+      </label>
+      <label class="span-2">Isi Konseling * <textarea name="catatan" rows="3" required></textarea></label>
+      <button class="btn btn-warning" type="submit">Simpan (Rahasia)</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>13. Arsip Dokumen Digital</h2>
+  {% if dokumen.is_empty() %}
+  <p class="muted">Belum ada dokumen terarsip (foto, akta, KK, ijazah).</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Jenis</th><th>Nama Berkas</th><th>Ukuran (byte)</th><th>Diunggah Oleh</th><th>Tanggal</th>{% if siswa.can_dokumen %}<th>Aksi</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for d in dokumen %}
+      <tr><td>{{ d.jenis }}</td><td><a href="/dokumen/{{ d.id }}/file" target="_blank">{{ d.nama_asli }}</a></td><td>{{ d.ukuran }}</td><td>{{ d.uploaded_by }}</td><td class="nowrap">{{ d.created_at }}</td>
+      {% if siswa.can_dokumen %}<td><form method="post" action="/dokumen/{{ d.id }}/hapus" onsubmit="return confirm('Hapus dokumen ini?')"><button class="btn btn-small btn-danger" type="submit">Hapus</button></form></td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  {% if siswa.can_dokumen %}
+  <form method="post" action="/siswa/{{ siswa.id }}/dokumen" enctype="multipart/form-data" class="upload-row">
+    <label>Jenis Dokumen
+      <select name="jenis"><option>Foto Siswa</option><option>Akta Kelahiran</option><option>Kartu Keluarga</option><option>Ijazah/SKL Asal</option><option>KTP Orang Tua</option><option>Dokumen Lainnya</option></select>
+    </label>
+    <label>Berkas (PDF/JPG/PNG, maks 5 MB)
+      <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required>
+    </label>
+    <button class="btn btn-primary" type="submit">Unggah Arsip</button>
+  </form>
+  {% endif %}
+</section>
+
+{% match rekap_terbaru %}
+  {% when Some(r) %}
+<section class="card">
+  <h2>Rekap Hasil Belajar Terakhir</h2>
+  <dl class="dl-grid">
+    <dt>Rata-rata Nilai</dt><dd><strong>{{ r.rata_label }}</strong></dd>
+    <dt>Predikat Sikap</dt><dd>{{ r.predikat_sikap }}</dd>
+    <dt>Kehadiran</dt><dd>Hadir {{ r.hadir }}, Izin {{ r.izin }}, Sakit {{ r.sakit }}, Alpa {{ r.alpa }}</dd>
+    <dt>Catatan Wali Kelas</dt><dd>{{ r.catatan_wali }}</dd>
+  </dl>
+</section>
+  {% when None %}
+{% endmatch %}
+
+<section class="card">
+  <h2>14. Nilai &amp; Hasil Belajar</h2>
+  {% if nilai_rows.is_empty() %}
+  <p class="muted">Belum ada nilai tercatat. Nilai diinput guru pengampu sesuai penugasannya (atau oleh TU untuk koreksi).</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Tahun Ajaran</th><th>Mata Pelajaran</th><th>Komponen</th><th>Nilai</th><th>Predikat</th><th>Guru</th><th>Deskripsi</th>{% if siswa.can_input_nilai %}<th>Aksi</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for n in nilai_rows %}
+      <tr>
+        <td class="nowrap">{{ n.ta_nama }}<br><span class="muted">Sem. {{ n.semester }}</span></td>
+        <td><strong>{{ n.mapel_nama }}</strong></td>
+        <td>{{ n.komponen }}</td>
+        <td><strong>{{ n.nilai_label }}</strong> {% if n.terkunci %}<span class="badge badge-amber">terkunci</span>{% endif %}</td>
+        <td>{{ n.predikat }}</td>
+        <td>{{ n.guru_nama }}</td>
+        <td>{{ n.deskripsi }}</td>
+        {% if n.can_edit %}
+        <td class="nowrap">
+          <details class="inline-details"><summary class="btn btn-small">Ubah</summary>
+            <form method="post" action="/nilai/{{ n.id }}/ubah" class="mini-form">
+              <label>Nilai (0-100) <input name="nilai" value="{{ n.nilai_label }}" required></label>
+              <label>Predikat (kosong = otomatis) <input name="predikat" value="{{ n.predikat }}"></label>
+              <label>Deskripsi <input name="deskripsi" value="{{ n.deskripsi }}"></label>
+              <label>Alasan (wajib bila semester terkunci) <input name="alasan"></label>
+              <button class="btn btn-small btn-primary" type="submit">Simpan</button>
+            </form>
+          </details>
+          <form method="post" action="/nilai/{{ n.id }}/hapus" onsubmit="return confirm('Hapus nilai ini?')">
+            <input type="text" name="alasan" placeholder="alasan (bila terkunci)" class="ket-input">
+            <button class="btn btn-small btn-danger" type="submit">Hapus</button>
+          </form>
+        </td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  {% if siswa.can_input_nilai %}
+  <details class="add-box"><summary class="btn btn-primary">+ Input Nilai</summary>
+    <form method="post" action="/siswa/{{ siswa.id }}/nilai" class="form-grid" id="formNilai">
+      <label>Tahun Ajaran *
+        <select name="tahun_ajaran_id" required>
+        {% for t in ta_options %}<option value="{{ t.id }}">{{ t.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Semester
+        <select name="semester"><option>Ganjil</option><option>Genap</option></select>
+      </label>
+      <label>Mata Pelajaran *
+        <select name="mapel_id" required><option value="">-- Pilih mapel (sesuai penugasan Anda) --</option>
+        {% for m in nilai_mapel_options %}<option value="{{ m.id }}">{{ m.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Guru Pengampu (TU wajib memilih; guru terdeteksi dari penugasan)
+        <select name="guru_id"><option value="">-- Otomatis dari penugasan --</option>
+        {% for g in guru_options %}<option value="{{ g.id }}">{{ g.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Komponen
+        <select name="komponen"><option>Formatif</option><option>Sumatif</option><option>PTS</option><option>PAS</option><option>Remedial</option><option>Projek (P5)</option><option>PKL</option><option>UKK</option></select>
+      </label>
+      <label>Nilai (0-100) * <input name="nilai" required placeholder="mis. 87.5"></label>
+      <label>Predikat (kosong = otomatis) <input name="predikat"></label>
+      <label>Deskripsi Pencapaian <input name="deskripsi"></label>
+      <label>Alasan (wajib bila semester terkunci) <input name="alasan"></label>
+      <button class="btn btn-primary" type="submit">Simpan Nilai</button>
+    </form>
+  </details>
+  {% endif %}
+  <div class="actions">
+    <a class="btn" href="/rapor/{{ siswa.id }}" target="_blank">Cetak Rapor</a>
+    <a class="btn" href="/transkrip/{{ siswa.id }}" target="_blank">Cetak Transkrip</a>
+  </div>
+</section>
+
+{% if siswa.can_keuangan_full || siswa.can_keuangan_flag %}
+<section class="card">
+  <h2>15. Keuangan</h2>
+  {% if siswa.can_keuangan_full %}
+    {% if tagihan_rows.is_empty() %}
+    <p class="muted">Belum ada tagihan untuk siswa ini.</p>
+    {% else %}
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Jenis</th><th>Periode</th><th>Nominal</th><th>Dibayar</th><th>Sisa</th><th>Jatuh Tempo</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for t in tagihan_rows %}
+        <tr><td>{{ t.jenis_nama }}</td><td class="nowrap">{{ t.periode }}</td><td class="nowrap">{{ t.nominal_label }}</td><td class="nowrap">{{ t.dibayar_label }}</td><td class="nowrap"><strong>{{ t.sisa_label }}</strong></td><td class="nowrap">{{ t.jatuh_tempo }}</td><td><span class="badge {{ t.status_class }}">{{ t.status }}</span></td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% endif %}
+    <div class="actions"><a class="btn" href="/keuangan/tagihan">Kelola Tagihan</a></div>
+  {% endif %}
+  {% if siswa.can_keuangan_flag %}
+    {% if ada_tunggakan %}
+    <div class="alert alert-warning">Terdapat tanggungan pembayaran yang belum lunas. Silakan hubungi Tata Usaha/Bendahara sekolah.</div>
+    {% else %}
+    <p class="muted">Tidak ada tunggakan pembayaran.</p>
+    {% endif %}
+  {% endif %}
+</section>
+{% endif %}
+<script>
+(function () {
+  var form = document.getElementById('formNilai');
+  if (!form) return;
+  function loadQ() { try { return JSON.parse(localStorage.getItem('offlineQueue') || '[]'); } catch (e) { return []; } }
+  function saveQ(q) { localStorage.setItem('offlineQueue', JSON.stringify(q)); }
+  async function syncQueue() {
+    if (!navigator.onLine) return;
+    var q = loadQ(); if (!q.length) return;
+    var remaining = [];
+    for (var item of q) {
+      try {
+        var r = await fetch(item.url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: item.body });
+        if (!r.ok) remaining.push(item);
+      } catch (e) { remaining.push(item); }
+    }
+    saveQ(remaining);
+    if (remaining.length < q.length) { alert('Sinkronisasi offline selesai. Memuat ulang data terbaru...'); location.reload(); }
+  }
+  form.addEventListener('submit', function (e) {
+    if (!navigator.onLine) {
+      e.preventDefault();
+      var q = loadQ();
+      q.push({ url: form.action, body: new URLSearchParams(new FormData(form)).toString(), ts: Date.now() });
+      saveQ(q);
+      alert('Anda offline. Nilai disimpan di perangkat dan akan dikirim otomatis saat koneksi kembali.');
+    }
+  });
+  window.addEventListener('online', syncQueue);
+  if (navigator.onLine) syncQueue();
+})();
+</script>
+{% endblock %}

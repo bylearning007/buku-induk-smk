@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Buku Induk SMK{% endblock %} - Buku Induk SMK</title>
+<meta name="theme-color" content="#0e3a3b">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">BI</div>
+      <div>
+        <div class="brand-title">Buku Induk SMK</div>
+        <div class="brand-sub">Fase 1 - Tata Usaha</div>
+      </div>
+    </div>
+    <div class="user-card">
+      <div class="user-name">{{ shell.user_nama }}</div>
+      <div class="user-role">{{ shell.role_label }}</div>
+    </div>
+    <nav class="nav">
+      <a href="/dashboard">Dashboard</a>
+      <a href="/siswa">Buku Induk Siswa</a>
+      {% if shell.show_wali %}
+      <a href="/kelas-saya">Kelas Saya</a>
+      {% endif %}
+      {% if shell.show_bk %}
+      <a href="/bk">Dashboard BK</a>
+      {% endif %}
+      {% if shell.show_master %}
+      <a href="/master">Master Data</a>
+      {% endif %}
+      {% if shell.show_pengguna %}
+      <a href="/pengguna">Pengguna</a>
+      {% endif %}
+      {% if shell.show_audit %}
+      <a href="/audit">Audit Log</a>
+      {% endif %}
+      {% if shell.show_setujui %}
+      <a href="/persetujuan">Persetujuan {% if shell.notif_count > 0 %}<span class="badge badge-amber">{{ shell.notif_count }}</span>{% endif %}</a>
+      {% endif %}
+      {% if shell.show_import %}
+      <a href="/import">Import Data</a>
+      {% endif %}
+      {% if shell.show_backup %}
+      <a href="/backup">Backup &amp; Sistem</a>
+      {% endif %}
+      {% if shell.show_guru %}
+      <a href="/guru">Guru &amp; Pengampu</a>
+      {% endif %}
+      {% if shell.show_kurikulum %}
+      <a href="/kurikulum">Kurikulum</a>
+      {% endif %}
+      {% if shell.show_jadwal %}
+      <a href="/jadwal">Jadwal Pelajaran</a>
+      {% endif %}
+      {% if shell.show_absensi %}
+      <a href="/absensi">Absensi Harian</a>
+      {% endif %}
+      {% if shell.show_mengajar %}
+      <a href="/mengajar">Mengajar Saya</a>
+      {% endif %}
+      {% if shell.show_rapor %}
+      <a href="/rapor">E-Rapor</a>
+      {% endif %}
+      {% if shell.show_ppdb_admin %}
+      <a href="/ppdb-admin">Admin PPDB</a>
+      {% endif %}
+      {% if shell.show_keuangan %}
+      <a href="/keuangan">Keuangan</a>
+      {% endif %}
+      {% if shell.show_portal %}
+      <a href="/portal-saya">Portal Siswa/Alumni</a>
+      {% endif %}
+      {% if shell.show_portal_ortu %}
+      <a href="/orangtua-saya">Portal Orang Tua</a>
+      {% endif %}
+      {% if shell.show_portal_industri %}
+      <a href="/industri-saya">Portal Industri</a>
+      {% endif %}
+      <a href="/industri">Mitra Industri</a>
+      <a href="/notifikasi">Notifikasi {% if shell.notif_count > 0 %}<span class="badge badge-amber">{{ shell.notif_count }}</span>{% endif %}</a>
+      <a href="/profil">Profil Saya</a>
+    </nav>
+    <form method="post" action="/logout" class="logout-form">
+      <button type="submit" class="btn btn-ghost-light">Keluar</button>
+    </form>
+    <div class="side-note">Data buku induk bersifat arsip permanen. Perubahan selalu tercatat di audit log.</div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <h1>{% block heading %}Dashboard{% endblock %}</h1>
+    </header>
+    {% match shell.flash %}
+      {% when Some(msg) %}
+      <div class="alert alert-info">{{ msg }}</div>
+      {% when None %}
+    {% endmatch %}
+    {% block content %}{% endblock %}
+    <footer class="footer">Sistem Informasi Buku Induk Siswa SMK - dilindungi UU PDP No. 27 Tahun 2022</footer>
+  </main>
+</div>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

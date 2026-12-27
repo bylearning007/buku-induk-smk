@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Detail Pendaftar{% endblock %}
+{% block heading %}Detail Pendaftar PPDB{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="card-head">
+    <h2>{{ p.nama }}</h2>
+    <span class="badge badge-amber">{{ p.status }}</span>
+  </div>
+  <dl class="dl-grid">
+    <dt>Nomor Pendaftaran</dt><dd><strong>{{ p.nomor_daftar }}</strong></dd>
+    <dt>Jalur / Jurusan</dt><dd>{{ p.jalur }} - {{ p.jurusan_nama }}</dd>
+    <dt>NISN / NIK</dt><dd>{{ p.nisn }} / {{ p.nik }}</dd>
+    <dt>Tempat, Tanggal Lahir</dt><dd>{{ p.tempat_lahir }}, {{ p.tanggal_lahir }}</dd>
+    <dt>Jenis Kelamin / Agama</dt><dd>{{ p.jenis_kelamin }} / {{ p.agama }}</dd>
+    <dt>Alamat</dt><dd>{{ p.alamat }}</dd>
+    <dt>Telepon / Email</dt><dd>{{ p.telepon }} / {{ p.email }}</dd>
+    <dt>Sekolah Asal</dt><dd>{{ p.asal_sekolah }}</dd>
+    <dt>Orang Tua</dt><dd>Ayah: {{ p.nama_ayah }} &middot; Ibu: {{ p.nama_ibu }}</dd>
+    <dt>Nilai Seleksi</dt><dd>{{ p.nilai_seleksi }}</dd>
+    <dt>Catatan</dt><dd>{{ p.catatan }}</dd>
+    <dt>Terdaftar Pada</dt><dd>{{ p.created_at }}</dd>
+  </dl>
+</section>
+
+<section class="card">
+  <h2>Berkas Unggahan</h2>
+  {% if berkas.is_empty() %}
+  <p class="muted">Belum ada berkas terunggah.</p>
+  {% else %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Jenis</th><th>Nama Berkas</th><th>Ukuran (byte)</th><th></th></tr></thead>
+    <tbody>
+    {% for b in berkas %}
+      <tr><td>{{ b.jenis }}</td><td>{{ b.nama_asli }}</td><td>{{ b.ukuran }}</td><td><a class="btn btn-small" href="/ppdb/berkas/{{ b.id }}/file" target="_blank">Unduh</a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</section>
+
+{% if can_manage %}
+<section class="card">
+  <h2>Tindakan Panitia</h2>
+  <div class="actions">
+    {% if p.status == "Menunggu Verifikasi" %}
+    <form method="post" action="/ppdb/{{ p.id }}/verifikasi"><button class="btn btn-primary" type="submit">Verifikasi Berkas</button></form>
+    {% endif %}
+    {% if p.status == "Terverifikasi" %}
+    <form method="post" action="/ppdb/{{ p.id }}/terima" class="inline-action">
+      <label>Nilai Seleksi <input name="nilai_seleksi" placeholder="mis. 85"></label>
+      <button class="btn btn-primary" type="submit">Nyatakan Diterima</button>
+    </form>
+    {% endif %}
+    {% if p.status == "Menunggu Verifikasi" || p.status == "Terverifikasi" %}
+    <form method="post" action="/ppdb/{{ p.id }}/tolak" class="inline-action">
+      <label>Alasan/Catatan <input name="catatan"></label>
+      <button class="btn btn-danger" type="submit">Tidak Diterima</button>
+    </form>
+    {% endif %}
+    {% if can_daftar_ulang %}
+    <form method="post" action="/ppdb/{{ p.id }}/daftar-ulang" onsubmit="return confirm('Proses daftar ulang? Buku Induk siswa akan dibuat otomatis dari data pendaftaran.')">
+      <button class="btn btn-warning" type="submit">Proses Daftar Ulang (Buat Buku Induk)</button>
+    </form>
+    {% endif %}
+  </div>
+  <p class="muted">Daftar ulang memerlukan rombel tingkat X jurusan tujuan pada tahun ajaran tujuan (buat melalui Master Data bila belum ada).</p>
+  <a class="btn" href="/ppdb-admin">Kembali ke Admin PPDB</a>
+</section>
+{% endif %}
+{% endblock %}
